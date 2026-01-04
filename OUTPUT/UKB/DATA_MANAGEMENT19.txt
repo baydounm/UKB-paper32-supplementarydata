@@ -1,0 +1,89 @@
+
+. use "/opt/notebooks/SLEEP_MEASURES",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/SLEEP_MEASURES.dta saved
+
+. use "/opt/notebooks/HHV6_POS",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/HHV6_POS.dta saved
+
+. use "/opt/notebooks/TELOMERE_LENGTH",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save "/opt/notebooks/TELOMERE_LENGTH",replace
+file /opt/notebooks/TELOMERE_LENGTH.dta saved
+
+. use "/opt/notebooks/ADDEMENTIA_UKB",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/ADDEMENTIA_UKB.dta saved
+
+. use "/opt/notebooks/ADIS_UKBfin",cl
+option cl not allowed
+r(198);
+r(198);
+
+. `ccccec25124ed8b2bb30b034e6199055'
+. `ccccec25124ed8b2bb30b034e6199055'
+. include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. tempname __user_rc
+
+. local `__user_rc' = _rc
+
+. . `0b7264827bfe1bb65d4d608bb6476d25'
+. `0b7264827bfe1bb65d4d608bb6476d25'
+. include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. tempname __user_rc
+
+. local `__user_rc' = _rc
+
+. . `5ae2e6a363a858549e3339c4dfea8fc8'
+. `5ae2e6a363a858549e3339c4dfea8fc8'
+. include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. tempname __user_rc
+
+. local `__user_rc' = _rc
+
+. . `a4562210aa1503b10c08e0387f1af3d3'
+. include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. tempname __user_rc
+
+. local `__user_rc' = _rc
+
+. . `cc64df03024327541235dabb93f09e00'
+. _StataKernelLog off
+
+. include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. _StataKernelResetRC, num(``__user_rc'')
+
+. macro drop _`__user_rc'
+
+. macro drop ___user_rc
+
+. . include "/home/dnanexus/.stata_kernel_cache/include.do"
+
+. set more off
+
+. capture log close

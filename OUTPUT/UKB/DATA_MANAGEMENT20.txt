@@ -1,0 +1,173 @@
+
+. use "/opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. use "/opt/notebooks/withdrawals_final",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/withdrawals_final.dta saved
+
+. use "/opt/notebooks/OLINK_INSTANCE_ZERO_KNNIMPUTED",clear
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/OLINK_INSTANCE_ZERO_KNNIMPUTED.dta saved
+
+. use "/opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME", clear
+
+. merge n_eid using "/opt/notebooks/withdrawals_final"
+(note: you are using old merge syntax; see [D] merge for new syntax)
+
+. save, replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. merge n_eid using "/opt/notebooks/OLINK_INSTANCE_ZERO_KNNIMPUTED"
+(note: you are using old merge syntax; see [D] merge for new syntax)
+
+. save, replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. sort n_eid
+
+. capture drop _merge
+
+. save, replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. use "/opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME",clear
+
+. capture drop sample1
+
+. gen sample1=.
+(502,409 missing values generated)
+
+. replace sample1=1 if baselineage~=. & withdrawals==0
+(501,936 real changes made)
+
+. replace sample1=0 if sample1~=1
+(473 real changes made)
+
+. tab sample1
+
+    sample1 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        473        0.09        0.09
+          1 |    501,936       99.91      100.00
+------------+-----------------------------------
+      Total |    502,409      100.00
+
+. capture drop sample2
+
+. gen sample2=.
+(502,409 missing values generated)
+
+. replace sample2=1 if sample1==1 & shortsleep~=. & longsleep~=. & sleepduration
+> ~=. & insomnia~=. &  daytime_dysfunction~=. & prev_sleepdis_prebaseline~=. & c
+> hronotype~=.
+(0 real changes made)
+
+. replace sample2=0 if sample2~=1 & sample1==1
+(501,936 real changes made)
+
+. tab sample2
+
+    sample2 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |    501,936      100.00      100.00
+------------+-----------------------------------
+      Total |    501,936      100.00
+
+. capture drop sample3
+
+. gen sample3=.
+(502,409 missing values generated)
+
+. replace sample3=1 if sample1==1 & sample2==1 & nefl~=. & gdf15~=. & gfap~=.
+(0 real changes made)
+
+. replace sample3=0 if sample3~=1 & sample1==1
+(501,936 real changes made)
+
+. tab sample3
+
+    sample3 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |    501,936      100.00      100.00
+------------+-----------------------------------
+      Total |    501,936      100.00
+
+. capture drop sample4
+
+. gen sample4=.
+(502,409 missing values generated)
+
+. replace sample4=1 if sample1==1 & sample2==1 & sample3==1 & householdsize~=. &
+>  RACE_ETHN~=. & townsend~=. & educationbr~=. & householdincome~=.  & LE8_COMP1
+> DIET~=. & LE8_COMP2PA~=.  & LE8_COMP3NICOTINE & LE8_COMP4SLEEP & LE8_COMP5BMI 
+> & LE8_COMP6LIPIDS & LE8_COMP7GLUC & LE8_COMP8BP~=. &  comorbid~=. & srhbr~=. &
+>  medicationnum~=. & PM2point5_2010~=. & noisepollution~=. & greenspace~=. & zr
+> dw~=. & zvitamind~=.
+(0 real changes made)
+
+. replace sample4=0 if sample4~=1 & sample1==1
+(501,936 real changes made)
+
+. tab sample4
+
+    sample4 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |    501,936      100.00      100.00
+------------+-----------------------------------
+      Total |    501,936      100.00
+
+. capture drop sample_final
+
+. gen sample_final=.
+(502,409 missing values generated)
+
+. replace sample_final=1 if sample4==1 & sample1==1
+(0 real changes made)
+
+. replace sample_final=0 if sample_final~=1 & sample1==1
+(501,936 real changes made)
+
+. tab sample_final
+
+sample_fina |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |    501,936      100.00      100.00
+------------+-----------------------------------
+      Total |    501,936      100.00
+
+. sort n_eid
+
+. capture drop _merge
+
+. save "/opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME",replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. save "/opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME",replace
+file /opt/notebooks/UKB_PAPER32_SLEEP_NFL_PROTEOME.dta saved
+
+. capture log close
