@@ -1,0 +1,588 @@
+Pathway,Panels,Proteins
+Cell-Cell communication,20,150
+Cell-Cell communication,16,55
+Adherens junctions interactions,NA,NA
+Cell-Cell communication,18,114
+Cell junction organization,NA,NA
+Cell-Cell communication,17,87
+Cell-cell junction organization,NA,NA
+Cell-Cell communication,9,7
+Nectin/Necl trans heterodimerization,NA,NA
+Developmental Biology,26,1350
+Developmental Biology,24,545
+Axon guidance,NA,NA
+Developmental Biology,13,50
+EPH-ephrin mediated repulsion of cells,NA,NA
+Developmental Biology,14,91
+EPH-Ephrin signaling,NA,NA
+Developmental Biology,10,28
+EPHA-mediated growth cone collapse,NA,NA
+Developmental Biology,11,41
+EPHB-mediated forward signaling,NA,NA
+Developmental Biology,9,18
+Ephrin signaling,NA,NA
+Developmental Biology,19,129
+Formation of the cornified envelope,NA,NA
+Developmental Biology,12,18
+Formation of the nephric duct,NA,NA
+Developmental Biology,9,31
+Interaction between L1 and Ankyrins,NA,NA
+Developmental Biology,19,217
+Keratinization,NA,NA
+Developmental Biology,16,46
+Kidney development,NA,NA
+Developmental Biology,16,119
+L1CAM interactions,NA,NA
+Developmental Biology,12,28
+Myogenesis,NA,NA
+Developmental Biology,16,58
+NCAM signaling for neurite out-growth,NA,NA
+Developmental Biology,16,42
+NCAM1 interactions,NA,NA
+Developmental Biology,24,570
+Nervous system development,NA,NA
+Developmental Biology,11,43
+Netrin-1 signaling,NA,NA
+Developmental Biology,10,12
+"POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation",NA,NA
+Developmental Biology,11,22
+Transcriptional regulation of pluripotent stem cells,NA,NA
+Disease,26,1832
+Disease,10,78
+ABC transporter disorders,NA,NA
+Disease,15,19
+Attachment and Entry,NA,NA
+Disease,23,70
+Constitutive Signaling by Aberrant PI3K in Cancer,NA,NA
+Disease,15,20
+Defective B3GALT6 causes EDSP2 and SEMDJL1,NA,NA
+Disease,15,20
+Defective B3GAT3 causes JDSSDHD,NA,NA
+Disease,15,20
+"Defective B4GALT7 causes EDS, progeroid type",NA,NA
+Disease,9,61
+Defective CFTR causes cystic fibrosis,NA,NA
+Disease,11,14
+"Defective EXT1 causes exostoses 1, TRPS2 and CHDS",NA,NA
+Disease,11,14
+Defective EXT2 causes exostoses 2,NA,NA
+Disease,NA,2
+Defective SLC16A1 causes symptomatic deficiency in lactate transport (SDLT),NA,NA
+Disease,17,41
+Diseases associated with glycosaminoglycan metabolism,NA,NA
+Disease,20,146
+Diseases of glycosylation,NA,NA
+Disease,22,253
+Diseases of metabolism,NA,NA
+Disease,25,450
+Diseases of signal transduction by growth factor receptors and second messengers,NA,NA
+Disease,12,174
+Disorders of transmembrane transporters,NA,NA
+Disease,NA,1
+Drug resistance of PDGFR mutants,NA,NA
+Disease,16,37
+Early SARS-CoV-2 Infection Events,NA,NA
+Disease,10,59
+Hh mutants abrogate ligand secretion,NA,NA
+Disease,10,56
+Hh mutants are degraded by ERAD,NA,NA
+Disease,NA,1
+Imatinib-resistant PDGFR mutants,NA,NA
+Disease,26,1038
+Infectious disease,NA,NA
+Disease,NA,1
+PDGFR mutants bind TKIs,NA,NA
+Disease,25,96
+PI3K/AKT Signaling in Cancer,NA,NA
+Disease,20,157
+Potential therapeutics for SARS,NA,NA
+Disease,NA,1
+Regorafenib-resistant PDGFR mutants,NA,NA
+Disease,12,23
+Respiratory syncytial virus (RSV) attachment and entry,NA,NA
+Disease,19,118
+Respiratory Syncytial Virus Infection Pathway,NA,NA
+Disease,18,96
+RSV-host interactions,NA,NA
+Disease,26,467
+SARS-CoV Infections,NA,NA
+Disease,25,293
+SARS-CoV-2 Infection,NA,NA
+Disease,11,18
+Signaling by PDGFR in disease,NA,NA
+Disease,NA,10
+Signaling by PDGFRA extracellular domain mutants,NA,NA
+Disease,NA,10
+"Signaling by PDGFRA transmembrane, juxtamembrane and kinase domain mutants",NA,NA
+Disease,8,96
+SLC transporter disorders,NA,NA
+Disease,NA,1
+Sorafenib-resistant PDGFR mutants,NA,NA
+Disease,NA,1
+Sunitinib-resistant PDGFR mutants,NA,NA
+Disease,26,847
+Viral Infection Pathways,NA,NA
+Drug ADME,17,109
+Drug ADME,9,43
+Aspirin ADME,NA,NA
+Extracellular matrix organization,26,298
+Extracellular matrix organization,18,33
+Activation of Matrix Metalloproteinases,NA,NA
+Extracellular matrix organization,18,60
+Assembly of collagen fibrils and other multimeric structures,NA,NA
+Extracellular matrix organization,19,64
+Collagen degradation,NA,NA
+Extracellular matrix organization,20,89
+Collagen formation,NA,NA
+Extracellular matrix organization,24,140
+Degradation of the extracellular matrix,NA,NA
+Extracellular matrix organization,21,76
+ECM proteoglycans,NA,NA
+Extracellular matrix organization,20,44
+Elastic fibre formation,NA,NA
+Extracellular matrix organization,21,84
+Integrin cell surface interactions,NA,NA
+Extracellular matrix organization,20,37
+Molecules associated with elastic fibres,NA,NA
+Extracellular matrix organization,22,59
+Non-integrin membrane-ECM interactions,NA,NA
+Gene expression (Transcription),25,1518
+Gene expression (Transcription),25,1208
+Generic Transcription Pathway,NA,NA
+Gene expression (Transcription),10,21
+NPAS4 regulates expression of target genes,NA,NA
+Gene expression (Transcription),25,1330
+RNA Polymerase II Transcription,NA,NA
+Gene expression (Transcription),NA,5
+RUNX1 regulates expression of components of tight junctions,NA,NA
+Gene expression (Transcription),NA,8
+RUNX1 regulates transcription of genes involved in differentiation of keratinocytes,NA,NA
+Gene expression (Transcription),8,6
+RUNX1 regulates transcription of genes involved in WNT signaling,NA,NA
+Gene expression (Transcription),14,44
+TP53 Regulates Transcription of Cell Death Genes,NA,NA
+Gene expression (Transcription),10,12
+TP53 Regulates Transcription of Death Receptors and Ligands,NA,NA
+Gene expression (Transcription),10,33
+Transcriptional Regulation by NPAS4,NA,NA
+Gene expression (Transcription),21,203
+Transcriptional regulation by RUNX1,NA,NA
+Gene expression (Transcription),19,357
+Transcriptional Regulation by TP53,NA,NA
+Hemostasis,26,672
+Hemostasis,14,25
+Basigin interactions,NA,NA
+Hemostasis,26,197
+Cell surface interactions at the vascular wall,NA,NA
+Hemostasis,10,22
+Common Pathway of Fibrin Clot Formation,NA,NA
+Hemostasis,11,13
+Dissolution of Fibrin Clot,NA,NA
+Hemostasis,13,39
+Formation of Fibrin Clot (Clotting Cascade),NA,NA
+Hemostasis,24,260
+"Platelet activation, signaling and aggregation",NA,NA
+Hemostasis,23,127
+Platelet degranulation,NA,NA
+Hemostasis,23,132
+Response to elevated platelet cytosolic Ca2+,NA,NA
+Immune System,26,2096
+Immune System,25,831
+Adaptive Immune System,NA,NA
+Immune System,11,13
+Advanced glycosylation endproduct receptor signaling,NA,NA
+Immune System,8,9
+Alpha-defensins,NA,NA
+Immune System,16,107
+Antigen processing-Cross presentation,NA,NA
+Immune System,17,91
+Antimicrobial peptides,NA,NA
+Immune System,9,12
+Butyrophilin (BTN) family interactions,NA,NA
+Immune System,23,139
+C-type lectin receptors (CLRs),NA,NA
+Immune System,19,383
+Class I MHC mediated antigen processing & presentation,NA,NA
+Immune System,17,97
+CLEC7A (Dectin-1) signaling,NA,NA
+Immune System,21,72
+Costimulation by the CD28 family,NA,NA
+Immune System,26,767
+Cytokine Signaling in Immune system,NA,NA
+Immune System,19,81
+DDX58/IFIH1-mediated induction of interferon-alpha/beta,NA,NA
+Immune System,11,29
+Dectin-2 family,NA,NA
+Immune System,13,47
+Defensins,NA,NA
+Immune System,12,12
+Endosomal/Vacuolar pathway,NA,NA
+Immune System,10,8
+IFNG signaling activates MAPKs,NA,NA
+Immune System,25,197
+Immunoregulatory interactions between a Lymphoid and a non-Lymphoid cell,NA,NA
+Immune System,26,1118
+Innate Immune System,NA,NA
+Immune System,20,96
+Interferon gamma signaling,NA,NA
+Immune System,23,267
+Interferon Signaling,NA,NA
+Immune System,22,151
+Interleukin-1 family signaling,NA,NA
+Immune System,20,113
+Interleukin-1 signaling,NA,NA
+Immune System,24,111
+Interleukin-4 and Interleukin-13 signaling,NA,NA
+Immune System,21,45
+Interleukin-10 signaling,NA,NA
+Immune System,17,56
+Interleukin-12 family signaling,NA,NA
+Immune System,17,46
+Interleukin-12 signaling,NA,NA
+Immune System,14,25
+Interleukin-20 family signaling,NA,NA
+Immune System,8,9
+Interleukin-23 signaling,NA,NA
+Immune System,NA,6
+Metal sequestration by antimicrobial proteins,NA,NA
+Immune System,22,126
+MHC class II antigen presentation,NA,NA
+Immune System,15,95
+MyD88 cascade initiated on plasma membrane,NA,NA
+Immune System,17,101
+MyD88 dependent cascade initiated on endosome,NA,NA
+Immune System,18,107
+MyD88-independent TLR4 cascade,NA,NA
+Immune System,17,111
+MyD88:MAL(TIRAP) cascade initiated on plasma membrane,NA,NA
+Immune System,26,478
+Neutrophil degranulation,NA,NA
+Immune System,20,24
+Other interleukin signaling,NA,NA
+Immune System,12,12
+Regulation of IFNG signaling,NA,NA
+Immune System,26,459
+Signaling by Interleukins,NA,NA
+Immune System,14,44
+TAK1-dependent IKK and NF-kappa-B activation,NA,NA
+Immune System,17,16
+TNF receptor superfamily (TNFSF) members mediating non-canonical NF-kB pathway,NA,NA
+Immune System,22,99
+TNFR2 non-canonical NF-kB pathway,NA,NA
+Immune System,18,28
+TNFs bind their physiological receptors,NA,NA
+Immune System,19,114
+Toll Like Receptor 2 (TLR2) Cascade,NA,NA
+Immune System,17,103
+Toll Like Receptor 3 (TLR3) Cascade,NA,NA
+Immune System,22,143
+Toll Like Receptor 4 (TLR4) Cascade,NA,NA
+Immune System,15,95
+Toll Like Receptor 5 (TLR5) Cascade,NA,NA
+Immune System,17,105
+Toll Like Receptor 7/8 (TLR7/8) Cascade,NA,NA
+Immune System,17,108
+Toll Like Receptor 9 (TLR9) Cascade,NA,NA
+Immune System,15,95
+Toll Like Receptor 10 (TLR10) Cascade,NA,NA
+Immune System,19,114
+Toll Like Receptor TLR1:TLR2 Cascade,NA,NA
+Immune System,17,111
+Toll Like Receptor TLR6:TLR2 Cascade,NA,NA
+Immune System,23,168
+Toll-like Receptor Cascades,NA,NA
+Immune System,17,100
+TRAF6 mediated induction of NFkB and MAP kinases upon TLR7/8 or 9 activation,NA,NA
+Immune System,13,25
+TRAF6 mediated NF-kB activation,NA,NA
+Immune System,12,13
+Trafficking and processing of endosomal TLR,NA,NA
+Immune System,18,107
+TRIF (TICAM1)-mediated TLR4 signaling,NA,NA
+Metabolism,24,2157
+Metabolism of proteins,26,2037
+"Metabolism of proteins, Vesicle-mediated transport",17,33
+Cargo concentration in the ER,NA,NA
+"Metabolism of proteins, Vesicle-mediated transport",13,102
+COPI-mediated anterograde transport,NA,NA
+"Metabolism of proteins, Vesicle-mediated transport",18,69
+COPII-mediated vesicle transport,NA,NA
+"Metabolism of proteins, Vesicle-mediated transport",21,156
+ER to Golgi Anterograde Transport,NA,NA
+Metabolism of proteins,23,307
+Asparagine N-linked glycosylation,NA,NA
+Metabolism of proteins,NA,7
+Attachment of GPI anchor to uPAR,NA,NA
+Metabolism of proteins,NA,26
+Calnexin/calreticulin cycle,NA,NA
+Metabolism of proteins,NA,21
+ER Quality Control Compartment (ERQC),NA,NA
+Metabolism of proteins,NA,35
+N-glycan trimming in the ER and Calnexin/Calreticulin cycle,NA,NA
+Metabolism of proteins,17,92
+Post-translational modification: synthesis of GPI-anchored proteins,NA,NA
+Metabolism of proteins,26,1436
+Post-translational protein modification,NA,NA
+Metabolism of proteins,25,107
+Post-translational protein phosphorylation,NA,NA
+Metabolism of proteins,25,124
+Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs),NA,NA
+Metabolism of proteins,14,30
+Surfactant metabolism,NA,NA
+Metabolism of proteins,23,187
+Transport to the Golgi and subsequent modification,NA,NA
+Metabolism,15,26
+A tetrasaccharide linker sequence is required for GAG synthesis,NA,NA
+Metabolism,16,49
+Chondroitin sulfate/dermatan sulfate metabolism,NA,NA
+Metabolism,12,128
+Glycerophospholipid biosynthesis,NA,NA
+Metabolism,21,125
+Glycosaminoglycan metabolism,NA,NA
+Metabolism,13,38
+Glycosphingolipid catabolism,NA,NA
+Metabolism,14,57
+Glycosphingolipid metabolism,NA,NA
+Metabolism,19,57
+Heparan sulfate/heparin (HS-GAG) metabolism,NA,NA
+Metabolism,NA,8
+Histidine catabolism,NA,NA
+Metabolism,13,31
+HS-GAG biosynthesis,NA,NA
+Metabolism,15,24
+HS-GAG degradation,NA,NA
+Metabolism,20,363
+Metabolism of amino acids and derivatives,NA,NA
+Metabolism,22,282
+Metabolism of carbohydrates,NA,NA
+Metabolism,7,25
+Metabolism of cofactors,NA,NA
+Metabolism,16,48
+Metabolism of fat-soluble vitamins,NA,NA
+Metabolism,9,8
+"Metabolism of ingested SeMet, Sec, MeSec into H2Se",NA,NA
+Metabolism,20,751
+Metabolism of lipids,NA,NA
+Metabolism,18,92
+Metabolism of nucleotides,NA,NA
+Metabolism,21,196
+Metabolism of vitamins and cofactors,NA,NA
+Metabolism,12,31
+Nucleotide catabolism,NA,NA
+Metabolism,14,211
+Phospholipid metabolism,NA,NA
+Metabolism,14,114
+PPARA activates gene expression,NA,NA
+Metabolism,10,14
+Purine catabolism,NA,NA
+Metabolism,8,11
+Pyrimidine catabolism,NA,NA
+Metabolism,14,115
+Regulation of lipid metabolism by PPARalpha,NA,NA
+Metabolism,12,12
+Reversible hydration of carbon dioxide,NA,NA
+Metabolism,10,117
+Selenoamino acid metabolism,NA,NA
+Metabolism,14,104
+Sphingolipid metabolism,NA,NA
+Metabolism,NA,28
+Synthesis of PC,NA,NA
+Metabolism,NA,13
+Synthesis of PE,NA,NA
+Metabolism,NA,10
+"Tetrahydrobiopterin (BH4) synthesis, recycling, salvage and regulation",NA,NA
+Metabolism,9,24
+Triglyceride catabolism,NA,NA
+Metabolism,9,38
+Triglyceride metabolism,NA,NA
+Muscle contraction,13,204
+Muscle contraction,11,130
+Cardiac conduction,NA,NA
+Muscle contraction,NA,32
+Phase 0 - rapid depolarisation,NA,NA
+Muscle contraction,10,44
+Smooth Muscle Contraction,NA,NA
+Programmed Cell Death,25,208
+Programmed Cell Death,24,176
+Apoptosis,NA,NA
+Programmed Cell Death,9,11
+Apoptotic cleavage of cell adhesion proteins,NA,NA
+Programmed Cell Death,18,37
+Apoptotic cleavage of cellular proteins,NA,NA
+Programmed Cell Death,18,51
+Apoptotic execution phase,NA,NA
+Programmed Cell Death,15,10
+CASP8 activity is inhibited,NA,NA
+Programmed Cell Death,16,15
+Caspase activation via Death Receptors in the presence of ligand,NA,NA
+Programmed Cell Death,17,25
+Caspase activation via extrinsic apoptotic signalling pathway,NA,NA
+Programmed Cell Death,15,10
+Dimerization of procaspase-8,NA,NA
+Programmed Cell Death,20,58
+Regulated Necrosis,NA,NA
+Programmed Cell Death,15,10
+Regulation by c-FLIP,NA,NA
+Programmed Cell Death,17,31
+Regulation of necroptotic cell death,NA,NA
+Programmed Cell Death,17,31
+RIPK1-mediated regulated necrosis,NA,NA
+Protein localization,14,158
+Protein localization,NA,65
+Mitochondrial protein import,NA,NA
+Sensory Perception,18,634
+"Sensory Perception, Metabolism",16,44
+Retinoid metabolism and transport,NA,NA
+Sensory Perception,NA,41
+"Sensory perception of sweet, bitter, and umami (glutamate) taste",NA,NA
+Sensory Perception,NA,47
+Sensory perception of taste,NA,NA
+Sensory Perception,17,97
+Visual phototransduction,NA,NA
+Signal Transduction,26,2547
+Signal Transduction,13,143
+Beta-catenin independent WNT signaling,NA,NA
+Signal Transduction,7,11
+Calcitonin-like ligand receptors,NA,NA
+Signal Transduction,24,331
+Class A/1 (Rhodopsin-like receptors),NA,NA
+Signal Transduction,15,95
+Class B/2 (Secretin family receptors),NA,NA
+Signal Transduction,24,153
+Death Receptor Signaling,NA,NA
+Signal Transduction,10,25
+Downregulation of TGF-beta receptor signaling,NA,NA
+Signal Transduction,12,26
+Downstream signal transduction,NA,NA
+Signal Transduction,24,314
+G alpha (i) signalling events,NA,NA
+Signal Transduction,15,159
+G alpha (s) signalling events,NA,NA
+Signal Transduction,25,628
+GPCR downstream signalling,NA,NA
+Signal Transduction,24,466
+GPCR ligand binding,NA,NA
+Signal Transduction,12,65
+Hedgehog ligand biogenesis,NA,NA
+Signal Transduction,25,297
+Intracellular signaling by second messengers,NA,NA
+Signal Transduction,25,309
+MAPK family signaling cascades,NA,NA
+Signal Transduction,25,270
+MAPK1/MAPK3 signaling,NA,NA
+Signal Transduction,12,15
+Negative regulation of TCF-dependent signaling by WNT ligand antagonists,NA,NA
+Signal Transduction,24,104
+Negative regulation of the PI3K/AKT network,NA,NA
+Signal Transduction,9,20
+NOTCH4 Intracellular Domain Regulates Transcription,NA,NA
+Signal Transduction,12,92
+PCP/CE pathway,NA,NA
+Signal Transduction,24,196
+Peptide ligand-binding receptors,NA,NA
+Signal Transduction,23,97
+"PI5P, PP2A and IER3 Regulate PI3K/AKT Signaling",NA,NA
+Signal Transduction,25,257
+PIP3 activates AKT signaling,NA,NA
+Signal Transduction,15,77
+Pre-NOTCH Expression and Processing,NA,NA
+Signal Transduction,11,18
+Pre-NOTCH Processing in Golgi,NA,NA
+Signal Transduction,25,265
+RAF/MAP kinase cascade,NA,NA
+Signal Transduction,10,21
+Regulation of FZD by ubiquitination,NA,NA
+Signal Transduction,21,449
+RHO GTPase cycle,NA,NA
+Signal Transduction,13,43
+RND2 GTPase cycle,NA,NA
+Signal Transduction,11,42
+RND3 GTPase cycle,NA,NA
+Signal Transduction,13,31
+Signaling by BMP,NA,NA
+Signal Transduction,25,701
+Signaling by GPCR,NA,NA
+Signal Transduction,15,150
+Signaling by Hedgehog,NA,NA
+Signal Transduction,23,200
+Signaling by NOTCH,NA,NA
+Signal Transduction,13,81
+Signaling by NOTCH4,NA,NA
+Signal Transduction,18,54
+Signaling by PDGF,NA,NA
+Signal Transduction,26,518
+Signaling by Receptor Tyrosine Kinases,NA,NA
+Signal Transduction,22,670
+Signaling by Rho GTPases,NA,NA
+Signal Transduction,22,685
+"Signaling by Rho GTPases, Miro GTPases and RHOBTB3",NA,NA
+Signal Transduction,19,92
+Signaling by TGF-beta Receptor Complex,NA,NA
+Signal Transduction,22,156
+Signaling by TGFB family members,NA,NA
+Signal Transduction,15,46
+Signaling by TGFBR3,NA,NA
+Signal Transduction,21,104
+Signaling by VEGF,NA,NA
+Signal Transduction,18,297
+Signaling by WNT,NA,NA
+Signal Transduction,17,201
+TCF dependent signaling in response to WNT,NA,NA
+Signal Transduction,15,46
+TGF-beta receptor signaling activates SMADs,NA,NA
+Signal Transduction,NA,11
+TGFBR3 PTM regulation,NA,NA
+Signal Transduction,12,8
+TRAIL signaling,NA,NA
+Signal Transduction,13,8
+VEGF binds to VEGFR leading to receptor dimerization,NA,NA
+Signal Transduction,13,8
+VEGF ligand-receptor interactions,NA,NA
+Signal Transduction,NA,26
+WNT ligand biogenesis and trafficking,NA,NA
+Signal Transduction,NA,13
+"WNT5A-dependent internalization of FZD2, FZD5 and ROR2",NA,NA
+Transport of small molecules,21,729
+Transport of small molecules,10,103
+ABC-family proteins mediated transport,NA,NA
+Transport of small molecules,NA,10
+Chylomicron assembly,NA,NA
+Transport of small molecules,NA,10
+Chylomicron remodeling,NA,NA
+Transport of small molecules,14,57
+Iron uptake and transport,NA,NA
+Transport of small molecules,8,19
+LDL clearance,NA,NA
+Transport of small molecules,NA,18
+Plasma lipoprotein assembly,NA,NA
+Transport of small molecules,17,71
+"Plasma lipoprotein assembly, remodeling, and clearance",NA,NA
+Transport of small molecules,9,36
+Plasma lipoprotein clearance,NA,NA
+Transport of small molecules,14,32
+Plasma lipoprotein remodeling,NA,NA
+Transport of small molecules,NA,6
+Proton-coupled monocarboxylate transport,NA,NA
+Transport of small molecules,13,247
+SLC-mediated transmembrane transport,NA,NA
+Transport of small molecules,8,84
+"Transport of bile salts and organic acids, metal ions and amine compounds",NA,NA
+Vesicle-mediated transport,26,727
+Vesicle-mediated transport,18,102
+Binding and Uptake of Ligands by Scavenger Receptors,NA,NA
+Vesicle-mediated transport,25,104
+Cargo recognition for clathrin-mediated endocytosis,NA,NA
+Vesicle-mediated transport,25,144
+Clathrin-mediated endocytosis,NA,NA
+Vesicle-mediated transport,12,54
+Golgi Associated Vesicle Biogenesis,NA,NA
+Vesicle-mediated transport,13,204
+Intra-Golgi and retrograde Golgi-to-ER traffic,NA,NA
+Vesicle-mediated transport,26,628
+Membrane Trafficking,NA,NA
+Vesicle-mediated transport,11,49
+Retrograde transport at the Trans-Golgi-Network,NA,NA
+Vesicle-mediated transport,9,74
+Scavenging of heme from plasma,NA,NA
+Vesicle-mediated transport,13,72
+trans-Golgi Network Vesicle Budding,NA,NA
