@@ -1,0 +1,2409 @@
+
+. 
+. 
+. cd "E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HANDLS\FINAL
+> _DATA"
+E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HANDLS\FINAL_DATA
+
+. 
+. 
+. ****************************TABLE 1**************************************
+. 
+. use  HANDLS_paper70_UKBPAPER32_NFLTOSLEEP, clear
+
+. 
+. 
+. //////////////Z-SCORING OF MAIN EXPOSURES AND OUTCOMES//////////////////////
+> 
+. capture drop zw3SleepGlobalScore
+
+. egen zw3SleepGlobalScore=std(w3SleepGlobalscore) if sample_final==1 
+
+. 
+. capture drop zLnw3NFL
+
+. egen zLnw3NFL=std(Lnw3NFL) if sample_final==1
+
+. 
+. capture drop zLnw1GDF15
+
+. egen zLnw1GDF15=std(Lnw1GDF15) if sample_final==1
+(643 missing values generated)
+
+. 
+. capture drop zSleepGlobalScore
+
+. egen zSleepGlobalScore=std(SleepGlobalscore) if sample_final==1
+(16 missing values generated)
+
+. 
+. capture drop zLnNFL
+
+. egen zLnNFL=std(LnNFL) if sample_final==1
+(7 missing values generated)
+
+. 
+. 
+. /////
+> 
+. ///////SELECTED COVARIATES////////////////
+> 
+. **w3Age
+. **Sex
+. **Race
+. **PovStat
+. **w1edubr
+. **w1WRATtotal
+. **w3currsmoke
+. **w3currdrugs
+. **w3HEI
+. **w3BMI
+. **w3VitDtotal25OHd3
+. **w3FolateSI
+. **w3B12SI
+. **w3RDW
+. **w3CES
+. **w3CVhighChol
+. **w3dxHTN
+. **w3dxDiabetesbr
+. **w3cvdbr
+. **invmills
+. 
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   
+> {
+  2.         su `x' if sample_final==1 & HNDwave==3
+  3.         
+. }
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |        497    52.11348    8.801714       32.9       69.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         Sex |        497    1.424547    .4947721          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        Race |        497    1.513078    .5003325          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     PovStat |        497    1.255533       .4366          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1edubr |        497    2.309859    .5790038          1          3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |        497    43.35815    6.932603         16         56
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currsmoke |        497    .3762575     .484934          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currdrugs |        497    .1227364     .328465          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |        497    45.54641    11.54773   18.21183   86.54931
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |        497    30.56942    7.081421       15.4       56.1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |        497    20.50684    10.20471        3.9         58
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |        497    34.76035    14.99307       5.65       56.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |        497    356.7837    196.4344    117.342     1549.8
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |        497    14.30463    1.601322       11.9       23.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |        497    14.26962    10.58775          0         55
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3CVhighChol |        497    1.344064    .4755408          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3dxHTN |        497    1.513078    .5003325          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3dxDiabet~r |        497    .1911469    .3936006          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3cvdbr |        497    .1468813    .3543442          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    invmills |        497    .3107989    3.323399  -68.21768    20.4659
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |        497    2.159568     .551087   .8375569   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      zLnNFL |        497   -.1684734    .9732539  -2.503228   5.503878
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        481    1.981781    .5063088   .3912632   4.355302
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        497    2.159568     .551087   .8375569   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |        497    6.509054    3.176339          0         15
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+zSleepGlob~e |        497    .1085653    .9729843  -1.885305   2.709533
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr   {
+  2.         tab1 `x' if sample_final==1 & HNDwave==3
+  3.         
+. }
+
+-> tabulation of Sex if sample_final==1 & HNDwave==3 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Women |        286       57.55       57.55
+        Men |        211       42.45      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of Race if sample_final==1 & HNDwave==3 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |        242       48.69       48.69
+      AfrAm |        255       51.31      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of PovStat if sample_final==1 & HNDwave==3 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |        370       74.45       74.45
+      Below |        127       25.55      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w1edubr if sample_final==1 & HNDwave==3 
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         30        6.04        6.04
+          2 |        283       56.94       62.98
+          3 |        184       37.02      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3currsmoke if sample_final==1 & HNDwave==3 
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        310       62.37       62.37
+          1 |        187       37.63      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3currdrugs if sample_final==1 & HNDwave==3 
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        436       87.73       87.73
+          1 |         61       12.27      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3CVhighChol if sample_final==1 & HNDwave==3 
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        326       65.59       65.59
+        Yes |        171       34.41      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3dxHTN if sample_final==1 & HNDwave==3 
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        242       48.69       48.69
+        Yes |        255       51.31      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3dxDiabetesbr if sample_final==1 & HNDwave==3 
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        402       80.89       80.89
+          1 |         95       19.11      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+-> tabulation of w3cvdbr if sample_final==1 & HNDwave==3 
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        424       85.31       85.31
+          1 |         73       14.69      100.00
+------------+-----------------------------------
+      Total |        497      100.00
+
+. 
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   
+> {
+  2.         su `x' if sample_final==1 & HNDwave==3 & Sex==2
+  3.         
+. }
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |        211    52.87773    8.162132       34.7         69
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         Sex |        211           2           0          2          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        Race |        211    1.530806    .5002369          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     PovStat |        211    1.218009    .4138758          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1edubr |        211    2.270142     .583919          1          3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |        211    43.04265    7.410615         16         56
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currsmoke |        211    .4312796    .4964328          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currdrugs |        211    .1706161    .3770678          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |        211    45.06639    11.25887   19.56064   78.03959
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |        211    28.76303    5.970496       16.1       48.1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |        211    20.25592    10.24978          4         57
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |        211    34.42698    15.05726       5.65       56.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |        211    355.5481    189.8074    117.342   1352.016
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |        211    14.04597    1.394315       11.9       21.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |        211    12.90047    9.638442          0         55
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3CVhighChol |        211    1.350711    .4783274          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3dxHTN |        211    1.507109    .5011384          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3dxDiabet~r |        211    .2417062    .4291353          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3cvdbr |        211    .1232227    .3294744          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    invmills |        211    .3082945    5.051906  -68.21768    20.4659
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |        211    2.256713    .6186274    .881873   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      zLnNFL |        211    .0030907    1.092535  -2.424963   5.503878
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        206    2.046901    .5386476   .3912632   4.355302
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        211    2.256713    .6186274    .881873   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |        211    6.085308    3.074058          0         15
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+zSleepGlob~e |        211   -.0212377    .9416531  -1.885305   2.709533
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr   {
+  2.         tab1 `x' if sample_final==1 & HNDwave==3 & Sex==2
+  3.         
+. }
+
+-> tabulation of Sex if sample_final==1 & HNDwave==3 & Sex==2 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Men |        211      100.00      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of Race if sample_final==1 & HNDwave==3 & Sex==2 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |         99       46.92       46.92
+      AfrAm |        112       53.08      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of PovStat if sample_final==1 & HNDwave==3 & Sex==2 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |        165       78.20       78.20
+      Below |         46       21.80      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w1edubr if sample_final==1 & HNDwave==3 & Sex==2 
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         15        7.11        7.11
+          2 |        124       58.77       65.88
+          3 |         72       34.12      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3currsmoke if sample_final==1 & HNDwave==3 & Sex==2 
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        120       56.87       56.87
+          1 |         91       43.13      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3currdrugs if sample_final==1 & HNDwave==3 & Sex==2 
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        175       82.94       82.94
+          1 |         36       17.06      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3CVhighChol if sample_final==1 & HNDwave==3 & Sex==2 
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        137       64.93       64.93
+        Yes |         74       35.07      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3dxHTN if sample_final==1 & HNDwave==3 & Sex==2 
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        104       49.29       49.29
+        Yes |        107       50.71      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3dxDiabetesbr if sample_final==1 & HNDwave==3 & Sex==2 
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        160       75.83       75.83
+          1 |         51       24.17      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+-> tabulation of w3cvdbr if sample_final==1 & HNDwave==3 & Sex==2 
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        185       87.68       87.68
+          1 |         26       12.32      100.00
+------------+-----------------------------------
+      Total |        211      100.00
+
+. 
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   
+> {
+  2.         su `x' if sample_final==1 & HNDwave==3 & Sex==1
+  3.         
+. }
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |        286    51.54965    9.218737       32.9       69.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         Sex |        286           1           0          1          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        Race |        286         1.5    .5008764          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     PovStat |        286    1.283217    .4513506          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1edubr |        286    2.339161    .5746132          1          3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |        286    43.59091    6.561219         18         55
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currsmoke |        286    .3356643    .4730499          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currdrugs |        286    .0874126    .2829338          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |        286    45.90055    11.76332   18.21183   86.54931
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |        286     31.9021    7.537136       15.4       56.1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |        286    20.69196    10.18535        3.9         58
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |        286    35.00629    14.96718      7.006       56.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |        286    357.6952    201.5091    132.102     1549.8
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |        286    14.49545    1.715833         12       23.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |        286    15.27972    11.14586          0         52
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3CVhighChol |        286    1.339161    .4742543          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3dxHTN |        286    1.517483    .5005702          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3dxDiabet~r |        286    .1538462    .3614336          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3cvdbr |        286    .1643357    .3712295          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    invmills |        286    .3126465    .6454747  -1.648998   4.272965
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |        286    2.087898    .4841573   .8375569     4.2382
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      zLnNFL |        286    -.295047     .855052  -2.503228   3.502519
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        275    1.933001    .4758412   .6693334   3.711401
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        286    2.087898    .4841573   .8375569     4.2382
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |        286    6.821678    3.219407          0         15
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+zSleepGlob~e |        286    .2043291    .9861768  -1.885305   2.709533
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr   {
+  2.         tab1 `x' if sample_final==1 & HNDwave==3 & Sex==1
+  3.         
+. }
+
+-> tabulation of Sex if sample_final==1 & HNDwave==3 & Sex==1 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Women |        286      100.00      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of Race if sample_final==1 & HNDwave==3 & Sex==1 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |        143       50.00       50.00
+      AfrAm |        143       50.00      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of PovStat if sample_final==1 & HNDwave==3 & Sex==1 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |        205       71.68       71.68
+      Below |         81       28.32      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w1edubr if sample_final==1 & HNDwave==3 & Sex==1 
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         15        5.24        5.24
+          2 |        159       55.59       60.84
+          3 |        112       39.16      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3currsmoke if sample_final==1 & HNDwave==3 & Sex==1 
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        190       66.43       66.43
+          1 |         96       33.57      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3currdrugs if sample_final==1 & HNDwave==3 & Sex==1 
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        261       91.26       91.26
+          1 |         25        8.74      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3CVhighChol if sample_final==1 & HNDwave==3 & Sex==1 
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        189       66.08       66.08
+        Yes |         97       33.92      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3dxHTN if sample_final==1 & HNDwave==3 & Sex==1 
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        138       48.25       48.25
+        Yes |        148       51.75      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3dxDiabetesbr if sample_final==1 & HNDwave==3 & Sex==1 
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        242       84.62       84.62
+          1 |         44       15.38      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+-> tabulation of w3cvdbr if sample_final==1 & HNDwave==3 & Sex==1 
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        239       83.57       83.57
+          1 |         47       16.43      100.00
+------------+-----------------------------------
+      Total |        286      100.00
+
+. 
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   
+> {
+  2.         reg `x' Sex if sample_final==1 & HNDwave==3 
+  3.         
+. }
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      2.77
+       Model |  214.159405         1  214.159405   Prob > F        =    0.0964
+    Residual |  38211.0403       495  77.1940208   R-squared       =    0.0056
+-------------+----------------------------------   Adj R-squared   =    0.0036
+       Total |  38425.1997       496  77.4701606   Root MSE        =     8.786
+
+------------------------------------------------------------------------------
+       w3Age | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   1.328075   .7973441     1.67   0.096    -.2385214    2.894671
+       _cons |   50.22158   1.202283    41.77   0.000     47.85937    52.58378
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =         .
+       Model |  121.420523         1  121.420523   Prob > F        =         .
+    Residual |           0       495           0   R-squared       =    1.0000
+-------------+----------------------------------   Adj R-squared   =    1.0000
+       Total |  121.420523       496  .244799442   Root MSE        =         0
+
+------------------------------------------------------------------------------
+         Sex | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |          1          .        .       .            .           .
+       _cons |          0  (omitted)
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.46
+       Model |  .115226906         1  .115226906   Prob > F        =    0.4980
+    Residual |  124.049763       495  .250605582   R-squared       =    0.0009
+-------------+----------------------------------   Adj R-squared   =   -0.0011
+       Total |   124.16499       496  .250332641   Root MSE        =    .50061
+
+------------------------------------------------------------------------------
+        Race | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .0308057   .0454307     0.68   0.498    -.0584551    .1200665
+       _cons |   1.469194   .0685031    21.45   0.000     1.334602    1.603787
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      2.72
+       Model |  .516279162         1  .516279162   Prob > F        =    0.0999
+    Residual |  94.0310045       495  .189961625   R-squared       =    0.0055
+-------------+----------------------------------   Adj R-squared   =    0.0035
+       Total |  94.5472837       496  .190619524   Root MSE        =    .43585
+
+------------------------------------------------------------------------------
+     PovStat | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.0652073   .0395537    -1.65   0.100    -.1429211    .0125065
+       _cons |   1.348424   .0596414    22.61   0.000     1.231243    1.465606
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      1.73
+       Model |  .578395805         1  .578395805   Prob > F        =    0.1893
+    Residual |  165.703294       495   .33475413   R-squared       =    0.0035
+-------------+----------------------------------   Adj R-squared   =    0.0015
+       Total |   166.28169       496  .335245343   Root MSE        =    .57858
+
+------------------------------------------------------------------------------
+     w1edubr | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.0690187    .052507    -1.31   0.189    -.1721827    .0341453
+       _cons |   2.408179   .0791732    30.42   0.000     2.252623    2.563736
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.76
+       Model |  36.4970196         1  36.4970196   Prob > F        =    0.3841
+    Residual |  23801.7525       495  48.0843484   R-squared       =    0.0015
+-------------+----------------------------------   Adj R-squared   =   -0.0005
+       Total |  23838.2495       496  48.0609869   Root MSE        =    6.9343
+
+------------------------------------------------------------------------------
+ w1WRATtotal | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.5482551   .6292972    -0.87   0.384    -1.784678     .688168
+       _cons |   44.13916   .9488921    46.52   0.000     42.27481    46.00352
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      4.76
+       Model |  1.11006076         1  1.11006076   Prob > F        =    0.0297
+    Residual |  115.529778       495  .233393491   R-squared       =    0.0095
+-------------+----------------------------------   Adj R-squared   =    0.0075
+       Total |  116.639839       496  .235160966   Root MSE        =    .48311
+
+------------------------------------------------------------------------------
+ w3currsmoke | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .0956153   .0438428     2.18   0.030     .0094743    .1817562
+       _cons |   .2400491   .0661088     3.63   0.000     .1101606    .3699375
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      7.90
+       Model |  .840573251         1  .840573251   Prob > F        =    0.0051
+    Residual |  52.6725052       495  .106409101   R-squared       =    0.0157
+-------------+----------------------------------   Adj R-squared   =    0.0137
+       Total |  53.5130785       496  .107889271   Root MSE        =     .3262
+
+------------------------------------------------------------------------------
+ w3currdrugs | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .0832035   .0296035     2.81   0.005     .0250395    .1413676
+       _cons |   .0042091    .044638     0.09   0.925    -.0834942    .0919123
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.63
+       Model |  84.4866996         1  84.4866996   Prob > F        =    0.4266
+    Residual |  66057.1462       495   133.44878   R-squared       =    0.0013
+-------------+----------------------------------   Adj R-squared   =   -0.0007
+       Total |  66141.6329       496  133.350066   Root MSE        =    11.552
+
+------------------------------------------------------------------------------
+       w3HEI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.8341576   1.048362    -0.80   0.427    -2.893946     1.22563
+       _cons |   46.73471   1.580783    29.56   0.000     43.62884    49.84058
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     25.01
+       Model |  1196.44473         1  1196.44473   Prob > F        =    0.0000
+    Residual |  23676.2304       495  47.8307685   R-squared       =    0.0481
+-------------+----------------------------------   Adj R-squared   =    0.0462
+       Total |  24872.6751       496  50.1465224   Root MSE        =     6.916
+
+------------------------------------------------------------------------------
+       w3BMI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -3.139065   .6276357    -5.00   0.000    -4.372223   -1.905906
+       _cons |   35.04116   .9463868    37.03   0.000     33.18173    36.90059
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.22
+       Model |  23.0851422         1  23.0851422   Prob > F        =    0.6382
+    Residual |  51628.4516       495  104.299902   R-squared       =    0.0004
+-------------+----------------------------------   Adj R-squared   =   -0.0016
+       Total |  51651.5367       496  104.136163   Root MSE        =    10.213
+
+------------------------------------------------------------------------------
+w3VitDtota~3 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.4360339   .9268211    -0.47   0.638    -2.257022    1.384955
+       _cons |   21.12799   1.397516    15.12   0.000      18.3822    23.87379
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.18
+       Model |  40.7497997         1  40.7497997   Prob > F        =    0.6707
+    Residual |   111456.19       495   225.16402   R-squared       =    0.0004
+-------------+----------------------------------   Adj R-squared   =   -0.0017
+       Total |   111496.94       496  224.792217   Root MSE        =    15.005
+
+------------------------------------------------------------------------------
+  w3FolateSI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.5793176   1.361769    -0.43   0.671    -3.254878    2.096243
+       _cons |   35.58561   2.053357    17.33   0.000     31.55124    39.61998
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.01
+       Model |  559.736598         1  559.736598   Prob > F        =    0.9043
+    Residual |  19138323.8       495  38663.2804   R-squared       =    0.0000
+-------------+----------------------------------   Adj R-squared   =   -0.0020
+       Total |  19138883.6       496  38586.4588   Root MSE        =    196.63
+
+------------------------------------------------------------------------------
+     w3B12SI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -2.147068   17.84446    -0.12   0.904    -37.20728    32.91315
+       _cons |   359.8423   26.90694    13.37   0.000     306.9764    412.7081
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      9.74
+       Model |  24.5311894         1  24.5311894   Prob > F        =    0.0019
+    Residual |  1247.32817       495  2.51985488   R-squared       =    0.0193
+-------------+----------------------------------   Adj R-squared   =    0.0173
+       Total |  1271.85936       496  2.56423257   Root MSE        =    1.5874
+
+------------------------------------------------------------------------------
+       w3RDW | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   -.449483   .1440594    -3.12   0.002    -.7325264   -.1664396
+       _cons |   14.94494   .2172215    68.80   0.000     14.51815    15.37173
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      6.20
+       Model |  687.338897         1  687.338897   Prob > F        =    0.0131
+    Residual |  54914.5323       495  110.938449   R-squared       =    0.0124
+-------------+----------------------------------   Adj R-squared   =    0.0104
+       Total |  55601.8712       496  112.100547   Root MSE        =    10.533
+
+------------------------------------------------------------------------------
+       w3CES | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -2.379246   .9558616    -2.49   0.013    -4.257293   -.5012002
+       _cons |   17.65897   1.441305    12.25   0.000     14.82714     20.4908
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.07
+       Model |  .016197973         1  .016197973   Prob > F        =    0.7893
+    Residual |  112.148792       495  .226563216   R-squared       =    0.0001
+-------------+----------------------------------   Adj R-squared   =   -0.0019
+       Total |   112.16499       496  .226139093   Root MSE        =    .47599
+
+------------------------------------------------------------------------------
+w3CVhighChol | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .0115501   .0431965     0.27   0.789    -.0733211    .0964212
+       _cons |   1.327611   .0651343    20.38   0.000     1.199637    1.455585
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.05
+       Model |  .013066034         1  .013066034   Prob > F        =    0.8196
+    Residual |  124.151924       495  .250811967   R-squared       =    0.0001
+-------------+----------------------------------   Adj R-squared   =   -0.0019
+       Total |   124.16499       496  .250332641   Root MSE        =    .50081
+
+------------------------------------------------------------------------------
+     w3dxHTN | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.0103735   .0454494    -0.23   0.820     -.099671     .078924
+       _cons |   1.527856   .0685313    22.29   0.000     1.393208    1.662504
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      6.11
+       Model |  .937291265         1  .937291265   Prob > F        =    0.0138
+    Residual |   75.903755       495  .153340919   R-squared       =    0.0122
+-------------+----------------------------------   Adj R-squared   =    0.0102
+       Total |  76.8410463       496  .154921464   Root MSE        =    .39159
+
+------------------------------------------------------------------------------
+w3dxDiabet~r | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |     .08786   .0355372     2.47   0.014     .0180377    .1576823
+       _cons |   .0659861   .0535851     1.23   0.219    -.0392961    .1712684
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      1.64
+       Model |  .205233689         1  .205233689   Prob > F        =    0.2014
+    Residual |  62.0724323       495  .125398853   R-squared       =    0.0033
+-------------+----------------------------------   Adj R-squared   =    0.0013
+       Total |   62.277666       496   .12555981   Root MSE        =    .35412
+
+------------------------------------------------------------------------------
+     w3cvdbr | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.0411129   .0321367    -1.28   0.201     -.104254    .0220282
+       _cons |   .2054486   .0484576     4.24   0.000     .1102407    .3006565
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.00
+       Model |  .002299648         1  .002299648   Prob > F        =    0.9885
+    Residual |  5478.30929       495  11.0672915   R-squared       =    0.0000
+-------------+----------------------------------   Adj R-squared   =   -0.0020
+       Total |  5478.31159       496   11.044983   Root MSE        =    3.3268
+
+------------------------------------------------------------------------------
+    invmills | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   -.004352    .301908    -0.01   0.989    -.5975311    .5888272
+       _cons |   .3169985    .455235     0.70   0.487    -.5774327     1.21143
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     11.64
+       Model |  3.46030176         1  3.46030176   Prob > F        =    0.0007
+    Residual |  147.173356       495   .29731991   R-squared       =    0.0230
+-------------+----------------------------------   Adj R-squared   =    0.0210
+       Total |  150.633657       496   .30369689   Root MSE        =    .54527
+
+------------------------------------------------------------------------------
+       LnNFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |    .168815   .0494841     3.41   0.001     .0715901    .2660398
+       _cons |   1.919083   .0746151    25.72   0.000     1.772482    2.065685
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     11.64
+       Model |  10.7925965         1  10.7925965   Prob > F        =    0.0007
+    Residual |  459.030097       495  .927333528   R-squared       =    0.0230
+-------------+----------------------------------   Adj R-squared   =    0.0210
+       Total |  469.822693       496  .947223171   Root MSE        =    .96298
+
+------------------------------------------------------------------------------
+      zLnNFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .2981377   .0873921     3.41   0.001     .1264326    .4698428
+       _cons |  -.5931847    .131775    -4.50   0.000     -.852092   -.3342774
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       481
+-------------+----------------------------------   F(1, 479)       =      6.02
+       Model |   1.5279421         1   1.5279421   Prob > F        =    0.0145
+    Residual |  121.519364       479   .25369387   R-squared       =    0.0124
+-------------+----------------------------------   Adj R-squared   =    0.0104
+       Total |  123.047306       480  .256348554   Root MSE        =    .50368
+
+------------------------------------------------------------------------------
+     Lnw1NFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |   .1139006   .0464117     2.45   0.014     .0227049    .2050963
+       _cons |     1.8191   .0701542    25.93   0.000     1.681252    1.956948
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     11.64
+       Model |  3.46030176         1  3.46030176   Prob > F        =    0.0007
+    Residual |  147.173356       495   .29731991   R-squared       =    0.0230
+-------------+----------------------------------   Adj R-squared   =    0.0210
+       Total |  150.633657       496   .30369689   Root MSE        =    .54527
+
+------------------------------------------------------------------------------
+     Lnw3NFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |    .168815   .0494841     3.41   0.001     .0715901    .2660398
+       _cons |   1.919083   .0746151    25.72   0.000     1.772482    2.065685
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      6.60
+       Model |  65.8392062         1  65.8392062   Prob > F        =    0.0105
+    Residual |  4938.37005       495  9.97650515   R-squared       =    0.0132
+-------------+----------------------------------   Adj R-squared   =    0.0112
+       Total |  5004.20926       496  10.0891316   Root MSE        =    3.1586
+
+------------------------------------------------------------------------------
+SleepGloba~e | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.7363703   .2866442    -2.57   0.010     -1.29956   -.1731809
+       _cons |   7.558049   .4322193    17.49   0.000     6.708838    8.407259
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      6.60
+       Model |  6.17792218         1  6.17792218   Prob > F        =    0.0105
+    Residual |  463.384461       495  .936130225   R-squared       =    0.0132
+-------------+----------------------------------   Adj R-squared   =    0.0112
+       Total |  469.562384       496  .946698354   Root MSE        =    .96754
+
+------------------------------------------------------------------------------
+zSleepGlob~e | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+         Sex |  -.2255668   .0878056    -2.57   0.010    -.3980844   -.0530492
+       _cons |   .4298959   .1323985     3.25   0.001     .1697635    .6900283
+------------------------------------------------------------------------------
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr  {
+  2.         tab `x' Sex if sample_final==1 & HNDwave==3, row col chi 
+  3.         
+. }
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+       Sex |     Women        Men |     Total
+-----------+----------------------+----------
+     Women |       286          0 |       286 
+           |    100.00       0.00 |    100.00 
+           |    100.00       0.00 |     57.55 
+-----------+----------------------+----------
+       Men |         0        211 |       211 
+           |      0.00     100.00 |    100.00 
+           |      0.00     100.00 |     42.45 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) = 497.0000   Pr = 0.000
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+      Race |     Women        Men |     Total
+-----------+----------------------+----------
+     White |       143         99 |       242 
+           |     59.09      40.91 |    100.00 
+           |     50.00      46.92 |     48.69 
+-----------+----------------------+----------
+     AfrAm |       143        112 |       255 
+           |     56.08      43.92 |    100.00 
+           |     50.00      53.08 |     51.31 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   0.4612   Pr = 0.497
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+   PovStat |     Women        Men |     Total
+-----------+----------------------+----------
+     Above |       205        165 |       370 
+           |     55.41      44.59 |    100.00 
+           |     71.68      78.20 |     74.45 
+-----------+----------------------+----------
+     Below |        81         46 |       127 
+           |     63.78      36.22 |    100.00 
+           |     28.32      21.80 |     25.55 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   2.7139   Pr = 0.099
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+   w1edubr |     Women        Men |     Total
+-----------+----------------------+----------
+         1 |        15         15 |        30 
+           |     50.00      50.00 |    100.00 
+           |      5.24       7.11 |      6.04 
+-----------+----------------------+----------
+         2 |       159        124 |       283 
+           |     56.18      43.82 |    100.00 
+           |     55.59      58.77 |     56.94 
+-----------+----------------------+----------
+         3 |       112         72 |       184 
+           |     60.87      39.13 |    100.00 
+           |     39.16      34.12 |     37.02 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(2) =   1.7461   Pr = 0.418
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3currsmok |          Sex
+         e |     Women        Men |     Total
+-----------+----------------------+----------
+         0 |       190        120 |       310 
+           |     61.29      38.71 |    100.00 
+           |     66.43      56.87 |     62.37 
+-----------+----------------------+----------
+         1 |        96         91 |       187 
+           |     51.34      48.66 |    100.00 
+           |     33.57      43.13 |     37.63 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   4.7299   Pr = 0.030
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3currdrug |          Sex
+         s |     Women        Men |     Total
+-----------+----------------------+----------
+         0 |       261        175 |       436 
+           |     59.86      40.14 |    100.00 
+           |     91.26      82.94 |     87.73 
+-----------+----------------------+----------
+         1 |        25         36 |        61 
+           |     40.98      59.02 |    100.00 
+           |      8.74      17.06 |     12.27 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   7.8068   Pr = 0.005
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3CVhighCh |          Sex
+        ol |     Women        Men |     Total
+-----------+----------------------+----------
+        No |       189        137 |       326 
+           |     57.98      42.02 |    100.00 
+           |     66.08      64.93 |     65.59 
+-----------+----------------------+----------
+       Yes |        97         74 |       171 
+           |     56.73      43.27 |    100.00 
+           |     33.92      35.07 |     34.41 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   0.0718   Pr = 0.789
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+   w3dxHTN |     Women        Men |     Total
+-----------+----------------------+----------
+        No |       138        104 |       242 
+           |     57.02      42.98 |    100.00 
+           |     48.25      49.29 |     48.69 
+-----------+----------------------+----------
+       Yes |       148        107 |       255 
+           |     58.04      41.96 |    100.00 
+           |     51.75      50.71 |     51.31 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   0.0523   Pr = 0.819
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3dxDiabet |          Sex
+      esbr |     Women        Men |     Total
+-----------+----------------------+----------
+         0 |       242        160 |       402 
+           |     60.20      39.80 |    100.00 
+           |     84.62      75.83 |     80.89 
+-----------+----------------------+----------
+         1 |        44         51 |        95 
+           |     46.32      53.68 |    100.00 
+           |     15.38      24.17 |     19.11 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   6.0623   Pr = 0.014
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |          Sex
+   w3cvdbr |     Women        Men |     Total
+-----------+----------------------+----------
+         0 |       239        185 |       424 
+           |     56.37      43.63 |    100.00 
+           |     83.57      87.68 |     85.31 
+-----------+----------------------+----------
+         1 |        47         26 |        73 
+           |     64.38      35.62 |    100.00 
+           |     16.43      12.32 |     14.69 
+-----------+----------------------+----------
+     Total |       286        211 |       497 
+           |     57.55      42.45 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   1.6378   Pr = 0.201
+
+. 
+. 
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES ///
+> w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   {
+  2.         su `x'  if sample_final==1 & HNDwave==3 & w3Agebr==0
+  3.         
+. }
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |        199    43.18492    4.567383       32.9         50
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         Sex |        199    1.376884    .4858278          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        Race |        199    1.557789    .4979018          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     PovStat |        199    1.311558    .4642982          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1edubr |        199    2.301508     .559173          1          3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |        199    43.67337    6.080175         27         55
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currsmoke |        199    .3869347    .4882769          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currdrugs |        199    .1557789    .3635602          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |        199    44.60421    11.20278   18.21183   86.54931
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |        199    30.74322    7.284933       16.2       53.3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |        199    18.32663    8.161182          4         43
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |        199    32.78704     15.1465      7.006       56.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |        199    339.1722    174.1073    117.342     1549.8
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |        199    14.58141    1.920308         12       22.1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |        199    15.41709    11.25965          0         55
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3CVhighChol |        199    1.190955    .3940448          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3dxHTN |        199    1.361809    .4817359          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3dxDiabet~r |        199    .1507538    .3587111          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3cvdbr |        199    .0954774    .2946144          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    invmills |        199    .1011915    .4021724  -1.648998   .5464513
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |        199    1.892099    .4884535   .8375569    3.46891
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      zLnNFL |        199   -.6408405    .8626393  -2.503228   2.143905
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        193    1.752204    .4763743   .3912632   3.150467
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        199    1.892099    .4884535   .8375569    3.46891
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |        199    6.467337    3.287209          0         14
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+zSleepGlob~e |        199    .0957863    1.006946  -1.885305   2.403211
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr  {
+  2.         tab1 `x' if sample_final==1 & HNDwave==3 & w3Agebr==0
+  3.         
+. }
+
+-> tabulation of Sex if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Women |        124       62.31       62.31
+        Men |         75       37.69      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of Race if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |         88       44.22       44.22
+      AfrAm |        111       55.78      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of PovStat if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |        137       68.84       68.84
+      Below |         62       31.16      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w1edubr if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         10        5.03        5.03
+          2 |        119       59.80       64.82
+          3 |         70       35.18      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3currsmoke if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        122       61.31       61.31
+          1 |         77       38.69      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3currdrugs if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        168       84.42       84.42
+          1 |         31       15.58      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3CVhighChol if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        161       80.90       80.90
+        Yes |         38       19.10      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3dxHTN if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        127       63.82       63.82
+        Yes |         72       36.18      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3dxDiabetesbr if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        169       84.92       84.92
+          1 |         30       15.08      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+-> tabulation of w3cvdbr if sample_final==1 & HNDwave==3 & w3Agebr==0 
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        180       90.45       90.45
+          1 |         19        9.55      100.00
+------------+-----------------------------------
+      Total |        199      100.00
+
+. 
+.         foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3Folate
+> SI w3B12SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobal
+> Score   {
+  2.         su `x'  if sample_final==1 & HNDwave==3 & w3Agebr==1
+  3.         
+. }
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |        298    58.07584    5.136784       50.1       69.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         Sex |        298    1.456376    .4989311          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        Race |        298    1.483221     .500559          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     PovStat |        298    1.218121    .4136645          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1edubr |        298    2.315436    .5927423          1          3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |        298    43.14765    7.450285         16         56
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currsmoke |        298    .3691275    .4833803          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w3currdrugs |        298    .1006711    .3013989          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |        298     46.1756      11.749   21.69284   85.73993
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |        298    30.45336    6.952155       15.4       56.1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |        298    21.96275    11.14432        3.9         58
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |        298    36.07809    14.76872       5.65       56.5
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |        298    368.5443    209.4879    142.434   1354.968
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |        298     14.1198    1.318469       11.9       23.4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |        298    13.50336    10.06084          0         52
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3CVhighChol |        298    1.446309    .4979451          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3dxHTN |        298    1.614094    .4876274          1          2
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3dxDiabet~r |        298    .2181208    .4136645          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3cvdbr |        298    .1812081    .3858384          0          1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    invmills |        298    .4507716    4.276514  -68.21768    20.4659
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |        298     2.33818    .5178634   1.364415   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      zLnNFL |        298    .1469663    .9145789  -1.572763   5.503878
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        288     2.13563    .4666107    1.03145   4.355302
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        298     2.33818    .5178634   1.364415   5.371432
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |        298    6.536913    3.105385          0         15
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+zSleepGlob~e |        298     .117099    .9512492  -1.885305   2.709533
+
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr   {
+  2.         tab1 `x' if sample_final==1 & HNDwave==3 &  w3Agebr==1
+  3.         
+. }
+
+-> tabulation of Sex if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Women |        162       54.36       54.36
+        Men |        136       45.64      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of Race if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |        154       51.68       51.68
+      AfrAm |        144       48.32      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of PovStat if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |        233       78.19       78.19
+      Below |         65       21.81      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w1edubr if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         20        6.71        6.71
+          2 |        164       55.03       61.74
+          3 |        114       38.26      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3currsmoke if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        188       63.09       63.09
+          1 |        110       36.91      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3currdrugs if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        268       89.93       89.93
+          1 |         30       10.07      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3CVhighChol if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        165       55.37       55.37
+        Yes |        133       44.63      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3dxHTN if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        115       38.59       38.59
+        Yes |        183       61.41      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3dxDiabetesbr if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        233       78.19       78.19
+          1 |         65       21.81      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+-> tabulation of w3cvdbr if sample_final==1 & HNDwave==3 & w3Agebr==1 
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        244       81.88       81.88
+          1 |         54       18.12      100.00
+------------+-----------------------------------
+      Total |        298      100.00
+
+.         
+.         
+. 
+. foreach x of varlist w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12
+> SI w3RDW w3CES w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr invmills LnNFL zLnNFL Lnw1NFL Lnw3NFL SleepGlobalscore zSleepGlobalScore   
+> {
+  2.         reg `x' w3Agebr if sample_final==1 & HNDwave==3
+  3. }
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =   1094.37
+       Model |  26457.9189         1  26457.9189   Prob > F        =    0.0000
+    Residual |  11967.2808       495  24.1763249   R-squared       =    0.6886
+-------------+----------------------------------   Adj R-squared   =    0.6879
+       Total |  38425.1997       496  77.4701606   Root MSE        =    4.9169
+
+------------------------------------------------------------------------------
+       w3Age | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   14.89091   .4501307    33.08   0.000     14.00651    15.77532
+       _cons |   43.18492   .3485528   123.90   0.000      42.5001    43.86975
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      3.09
+       Model |  .753968891         1  .753968891   Prob > F        =    0.0793
+    Residual |  120.666554       495  .243770817   R-squared       =    0.0062
+-------------+----------------------------------   Adj R-squared   =    0.0042
+       Total |  121.420523       496  .244799442   Root MSE        =    .49373
+
+------------------------------------------------------------------------------
+         Sex | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .0794914   .0451996     1.76   0.079    -.0093153    .1682981
+       _cons |   1.376884   .0349997    39.34   0.000     1.308118    1.445651
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      2.66
+       Model |  .663455421         1  .663455421   Prob > F        =    0.1036
+    Residual |  123.501535       495   .24949805   R-squared       =    0.0053
+-------------+----------------------------------   Adj R-squared   =    0.0033
+       Total |   124.16499       496  .250332641   Root MSE        =     .4995
+
+------------------------------------------------------------------------------
+        Race | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.0745675   .0457275    -1.63   0.104    -.1644113    .0152764
+       _cons |   1.557789   .0354085    43.99   0.000      1.48822    1.627358
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      5.51
+       Model |  1.04171897         1  1.04171897   Prob > F        =    0.0193
+    Residual |  93.5055647       495  .188900131   R-squared       =    0.0110
+-------------+----------------------------------   Adj R-squared   =    0.0090
+       Total |  94.5472837       496  .190619524   Root MSE        =    .43463
+
+------------------------------------------------------------------------------
+     PovStat | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   -.093437   .0397887    -2.35   0.019    -.1716125   -.0152614
+       _cons |   1.311558   .0308099    42.57   0.000     1.251024    1.372092
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.07
+       Model |  .023149114         1  .023149114   Prob > F        =    0.7930
+    Residual |  166.258541       495   .33587584   R-squared       =    0.0001
+-------------+----------------------------------   Adj R-squared   =   -0.0019
+       Total |   166.28169       496  .335245343   Root MSE        =    .57955
+
+------------------------------------------------------------------------------
+     w1edubr | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .0139287   .0530558     0.26   0.793    -.0903136    .1181711
+       _cons |   2.301508   .0410831    56.02   0.000     2.220789    2.382226
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.69
+       Model |  32.9772971         1  32.9772971   Prob > F        =    0.4080
+    Residual |  23805.2722       495   48.091459   R-squared       =    0.0014
+-------------+----------------------------------   Adj R-squared   =   -0.0006
+       Total |  23838.2495       496  48.0609869   Root MSE        =    6.9348
+
+------------------------------------------------------------------------------
+ w1WRATtotal | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.5257158   .6348593    -0.83   0.408    -1.773067    .7216354
+       _cons |   43.67337    .491595    88.84   0.000      42.7075    44.63924
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.16
+       Model |  .037835729         1  .037835729   Prob > F        =    0.6888
+    Residual |  116.602003       495  .235559603   R-squared       =    0.0003
+-------------+----------------------------------   Adj R-squared   =   -0.0017
+       Total |  116.639839       496  .235160966   Root MSE        =    .48534
+
+------------------------------------------------------------------------------
+ w3currsmoke | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.0178072   .0444318    -0.40   0.689    -.1051053     .069491
+       _cons |   .3869347   .0344052    11.25   0.000     .3193365    .4545329
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      3.37
+       Model |  .362358428         1  .362358428   Prob > F        =    0.0668
+    Residual |    53.15072       495  .107375192   R-squared       =    0.0068
+-------------+----------------------------------   Adj R-squared   =    0.0048
+       Total |  53.5130785       496  .107889271   Root MSE        =    .32768
+
+------------------------------------------------------------------------------
+ w3currdrugs | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.0551078   .0299982    -1.84   0.067    -.1140473    .0038318
+       _cons |   .1557789   .0232287     6.71   0.000     .1101398     .201418
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      2.21
+       Model |  294.630534         1  294.630534   Prob > F        =    0.1373
+    Residual |  65847.0024       495  133.024247   R-squared       =    0.0045
+-------------+----------------------------------   Adj R-squared   =    0.0024
+       Total |  66141.6329       496  133.350066   Root MSE        =    11.534
+
+------------------------------------------------------------------------------
+       w3HEI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   1.571384   1.055866     1.49   0.137     -.503148    3.645917
+       _cons |   44.60421   .8175962    54.56   0.000     42.99783     46.2106
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.20
+       Model |  10.0251448         1  10.0251448   Prob > F        =    0.6552
+    Residual |    24862.65       495  50.2275757   R-squared       =    0.0004
+-------------+----------------------------------   Adj R-squared   =   -0.0016
+       Total |  24872.6751       496  50.1465224   Root MSE        =    7.0871
+
+------------------------------------------------------------------------------
+       w3BMI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.2898604   .6488057    -0.45   0.655    -1.564613    .9848922
+       _cons |   30.74322   .5023941    61.19   0.000     29.75613     31.7303
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     15.59
+       Model |  1577.57135         1  1577.57135   Prob > F        =    0.0001
+    Residual |  50073.9654       495  101.159526   R-squared       =    0.0305
+-------------+----------------------------------   Adj R-squared   =    0.0286
+       Total |  51651.5367       496  104.136163   Root MSE        =    10.058
+
+------------------------------------------------------------------------------
+w3VitDtota~3 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   3.636119    .920761     3.95   0.000     1.827037      5.4452
+       _cons |   18.32663   .7129792    25.70   0.000     16.92579    19.72747
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      5.80
+       Model |  1292.36209         1  1292.36209   Prob > F        =    0.0163
+    Residual |  110204.578       495   222.63551   R-squared       =    0.0116
+-------------+----------------------------------   Adj R-squared   =    0.0096
+       Total |   111496.94       496  224.792217   Root MSE        =    14.921
+
+------------------------------------------------------------------------------
+  w3FolateSI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   3.291059   1.365969     2.41   0.016     .6072472     5.97487
+       _cons |   32.78704    1.05772    31.00   0.000     30.70886    34.86521
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      2.68
+       Model |  102939.921         1  102939.921   Prob > F        =    0.1025
+    Residual |  19035943.6       495  38456.4518   R-squared       =    0.0054
+-------------+----------------------------------   Adj R-squared   =    0.0034
+       Total |  19138883.6       496  38586.4588   Root MSE        =     196.1
+
+------------------------------------------------------------------------------
+     w3B12SI | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   29.37213   17.95263     1.64   0.102    -5.900627    64.64489
+       _cons |   339.1722   13.90138    24.40   0.000     311.8592    366.4852
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     10.10
+       Model |  25.4249622         1  25.4249622   Prob > F        =    0.0016
+    Residual |  1246.43439       495  2.51804928   R-squared       =    0.0200
+-------------+----------------------------------   Adj R-squared   =    0.0180
+       Total |  1271.85936       496  2.56423257   Root MSE        =    1.5868
+
+------------------------------------------------------------------------------
+       w3RDW | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |  -.4616084   .1452699    -3.18   0.002      -.74703   -.1761867
+       _cons |   14.58141   .1124878   129.63   0.000     14.36039    14.80242
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      3.92
+       Model |  436.992674         1  436.992674   Prob > F        =    0.0482
+    Residual |  55164.8786       495  111.444199   R-squared       =    0.0079
+-------------+----------------------------------   Adj R-squared   =    0.0059
+       Total |  55601.8712       496  112.100547   Root MSE        =    10.557
+
+------------------------------------------------------------------------------
+       w3CES | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   -1.91373   .9664341    -1.98   0.048    -3.812549   -.0149109
+       _cons |   15.41709   .7483456    20.60   0.000     13.94676    16.88741
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     36.89
+       Model |  7.78033175         1  7.78033175   Prob > F        =    0.0000
+    Residual |  104.384658       495  .210878097   R-squared       =    0.0694
+-------------+----------------------------------   Adj R-squared   =    0.0675
+       Total |   112.16499       496  .226139093   Root MSE        =    .45921
+
+------------------------------------------------------------------------------
+w3CVhighChol | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |    .255354   .0420397     6.07   0.000     .1727558    .3379521
+       _cons |   1.190955   .0325529    36.59   0.000     1.126996    1.254914
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     32.25
+       Model |  7.59443583         1  7.59443583   Prob > F        =    0.0000
+    Residual |  116.570554       495  .235496069   R-squared       =    0.0612
+-------------+----------------------------------   Adj R-squared   =    0.0593
+       Total |   124.16499       496  .250332641   Root MSE        =    .48528
+
+------------------------------------------------------------------------------
+     w3dxHTN | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .2522849   .0444258     5.68   0.000     .1649985    .3395713
+       _cons |   1.361809   .0344005    39.59   0.000      1.29422    1.429398
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      3.51
+       Model |  .541511692         1  .541511692   Prob > F        =    0.0615
+    Residual |  76.2995346       495  .154140474   R-squared       =    0.0070
+-------------+----------------------------------   Adj R-squared   =    0.0050
+       Total |  76.8410463       496  .154921464   Root MSE        =    .39261
+
+------------------------------------------------------------------------------
+w3dxDiabet~r | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |    .067367    .035942     1.87   0.061    -.0032506    .1379847
+       _cons |   .1507538   .0278312     5.42   0.000     .0960719    .2054356
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      7.07
+       Model |  .876971247         1  .876971247   Prob > F        =    0.0081
+    Residual |  61.4006947       495  .124041808   R-squared       =    0.0141
+-------------+----------------------------------   Adj R-squared   =    0.0121
+       Total |   62.277666       496   .12555981   Root MSE        =     .3522
+
+------------------------------------------------------------------------------
+     w3cvdbr | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .0857307   .0322424     2.66   0.008     .0223818    .1490795
+       _cons |   .0954774   .0249665     3.82   0.000      .046424    .1445307
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      1.32
+       Model |  14.5816427         1  14.5816427   Prob > F        =    0.2510
+    Residual |  5463.72995       495  11.0378383   R-squared       =    0.0027
+-------------+----------------------------------   Adj R-squared   =    0.0006
+       Total |  5478.31159       496   11.044983   Root MSE        =    3.3223
+
+------------------------------------------------------------------------------
+    invmills | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .3495801   .3041484     1.15   0.251    -.2480009    .9471612
+       _cons |   .1011915   .2355133     0.43   0.668    -.3615376    .5639205
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     92.62
+       Model |  23.7432654         1  23.7432654   Prob > F        =    0.0000
+    Residual |  126.890392       495  .256344226   R-squared       =    0.1576
+-------------+----------------------------------   Adj R-squared   =    0.1559
+       Total |  150.633657       496   .30369689   Root MSE        =     .5063
+
+------------------------------------------------------------------------------
+       LnNFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |    .446081   .0463506     9.62   0.000     .3550129    .5371492
+       _cons |   1.892099    .035891    52.72   0.000     1.821582    1.962617
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     92.62
+       Model |  74.0546637         1  74.0546637   Prob > F        =    0.0000
+    Residual |  395.768029       495  .799531372   R-squared       =    0.1576
+-------------+----------------------------------   Adj R-squared   =    0.1559
+       Total |  469.822693       496  .947223171   Root MSE        =    .89417
+
+------------------------------------------------------------------------------
+      zLnNFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .7878068    .081858     9.62   0.000     .6269748    .9486388
+       _cons |  -.6408405   .0633857   -10.11   0.000    -.7653786   -.5163023
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       481
+-------------+----------------------------------   F(1, 479)       =     76.73
+       Model |  16.9890454         1  16.9890454   Prob > F        =    0.0000
+    Residual |  106.058261       479  .221415993   R-squared       =    0.1381
+-------------+----------------------------------   Adj R-squared   =    0.1363
+       Total |  123.047306       480  .256348554   Root MSE        =    .47055
+
+------------------------------------------------------------------------------
+     Lnw1NFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .3834265   .0437726     8.76   0.000     .2974165    .4694365
+       _cons |   1.752204   .0338708    51.73   0.000      1.68565    1.818757
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =     92.62
+       Model |  23.7432654         1  23.7432654   Prob > F        =    0.0000
+    Residual |  126.890392       495  .256344226   R-squared       =    0.1576
+-------------+----------------------------------   Adj R-squared   =    0.1559
+       Total |  150.633657       496   .30369689   Root MSE        =     .5063
+
+------------------------------------------------------------------------------
+     Lnw3NFL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |    .446081   .0463506     9.62   0.000     .3550129    .5371492
+       _cons |   1.892099    .035891    52.72   0.000     1.821582    1.962617
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.06
+       Model |  .577607359         1  .577607359   Prob > F        =    0.8112
+    Residual |  5003.63165       495  10.1083468   R-squared       =    0.0001
+-------------+----------------------------------   Adj R-squared   =   -0.0019
+       Total |  5004.20926       496  10.0891316   Root MSE        =    3.1794
+
+------------------------------------------------------------------------------
+SleepGloba~e | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .0695761   .2910607     0.24   0.811    -.5022907    .6414428
+       _cons |   6.467337    .225379    28.70   0.000     6.024519    6.910154
+------------------------------------------------------------------------------
+
+      Source |       SS           df       MS      Number of obs   =       497
+-------------+----------------------------------   F(1, 495)       =      0.06
+       Model |  .054198915         1  .054198915   Prob > F        =    0.8112
+    Residual |  469.508185       495  .948501383   R-squared       =    0.0001
+-------------+----------------------------------   Adj R-squared   =   -0.0019
+       Total |  469.562384       496  .946698354   Root MSE        =    .97391
+
+------------------------------------------------------------------------------
+zSleepGlob~e | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     w3Agebr |   .0213127   .0891584     0.24   0.811     -.153863    .1964884
+       _cons |   .0957863   .0690387     1.39   0.166    -.0398587    .2314313
+------------------------------------------------------------------------------
+
+.          
+.         
+. 
+. 
+. 
+. foreach x of varlist Sex Race PovStat w1edubr w3currsmoke w3currdrugs w3CVhighChol w3dxHTN w3dxDiabetesbr w3cvdbr  {
+  2.         tab `x' w3Agebr if sample_final==1 & HNDwave==3, row col chi
+  3. }
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+       Sex |         0          1 |     Total
+-----------+----------------------+----------
+     Women |       124        162 |       286 
+           |     43.36      56.64 |    100.00 
+           |     62.31      54.36 |     57.55 
+-----------+----------------------+----------
+       Men |        75        136 |       211 
+           |     35.55      64.45 |    100.00 
+           |     37.69      45.64 |     42.45 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   3.0862   Pr = 0.079
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+      Race |         0          1 |     Total
+-----------+----------------------+----------
+     White |        88        154 |       242 
+           |     36.36      63.64 |    100.00 
+           |     44.22      51.68 |     48.69 
+-----------+----------------------+----------
+     AfrAm |       111        144 |       255 
+           |     43.53      56.47 |    100.00 
+           |     55.78      48.32 |     51.31 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   2.6556   Pr = 0.103
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+   PovStat |         0          1 |     Total
+-----------+----------------------+----------
+     Above |       137        233 |       370 
+           |     37.03      62.97 |    100.00 
+           |     68.84      78.19 |     74.45 
+-----------+----------------------+----------
+     Below |        62         65 |       127 
+           |     48.82      51.18 |    100.00 
+           |     31.16      21.81 |     25.55 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   5.4759   Pr = 0.019
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+   w1edubr |         0          1 |     Total
+-----------+----------------------+----------
+         1 |        10         20 |        30 
+           |     33.33      66.67 |    100.00 
+           |      5.03       6.71 |      6.04 
+-----------+----------------------+----------
+         2 |       119        164 |       283 
+           |     42.05      57.95 |    100.00 
+           |     59.80      55.03 |     56.94 
+-----------+----------------------+----------
+         3 |        70        114 |       184 
+           |     38.04      61.96 |    100.00 
+           |     35.18      38.26 |     37.02 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(2) =   1.3435   Pr = 0.511
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3currsmok |        w3Agebr
+         e |         0          1 |     Total
+-----------+----------------------+----------
+         0 |       122        188 |       310 
+           |     39.35      60.65 |    100.00 
+           |     61.31      63.09 |     62.37 
+-----------+----------------------+----------
+         1 |        77        110 |       187 
+           |     41.18      58.82 |    100.00 
+           |     38.69      36.91 |     37.63 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   0.1612   Pr = 0.688
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3currdrug |        w3Agebr
+         s |         0          1 |     Total
+-----------+----------------------+----------
+         0 |       168        268 |       436 
+           |     38.53      61.47 |    100.00 
+           |     84.42      89.93 |     87.73 
+-----------+----------------------+----------
+         1 |        31         30 |        61 
+           |     50.82      49.18 |    100.00 
+           |     15.58      10.07 |     12.27 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   3.3654   Pr = 0.067
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3CVhighCh |        w3Agebr
+        ol |         0          1 |     Total
+-----------+----------------------+----------
+        No |       161        165 |       326 
+           |     49.39      50.61 |    100.00 
+           |     80.90      55.37 |     65.59 
+-----------+----------------------+----------
+       Yes |        38        133 |       171 
+           |     22.22      77.78 |    100.00 
+           |     19.10      44.63 |     34.41 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =  34.4744   Pr = 0.000
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+   w3dxHTN |         0          1 |     Total
+-----------+----------------------+----------
+        No |       127        115 |       242 
+           |     52.48      47.52 |    100.00 
+           |     63.82      38.59 |     48.69 
+-----------+----------------------+----------
+       Yes |        72        183 |       255 
+           |     28.24      71.76 |    100.00 
+           |     36.18      61.41 |     51.31 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =  30.3985   Pr = 0.000
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+w3dxDiabet |        w3Agebr
+      esbr |         0          1 |     Total
+-----------+----------------------+----------
+         0 |       169        233 |       402 
+           |     42.04      57.96 |    100.00 
+           |     84.92      78.19 |     80.89 
+-----------+----------------------+----------
+         1 |        30         65 |        95 
+           |     31.58      68.42 |    100.00 
+           |     15.08      21.81 |     19.11 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   3.5024   Pr = 0.061
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+|  row percentage   |
+| column percentage |
++-------------------+
+
+           |        w3Agebr
+   w3cvdbr |         0          1 |     Total
+-----------+----------------------+----------
+         0 |       180        244 |       424 
+           |     42.45      57.55 |    100.00 
+           |     90.45      81.88 |     85.31 
+-----------+----------------------+----------
+         1 |        19         54 |        73 
+           |     26.03      73.97 |    100.00 
+           |      9.55      18.12 |     14.69 
+-----------+----------------------+----------
+     Total |       199        298 |       497 
+           |     40.04      59.96 |    100.00 
+           |    100.00     100.00 |    100.00 
+
+          Pearson chi2(1) =   6.9986   Pr = 0.008
+
+.          
+.         
+. 
+.         
+. 
+. capture log close

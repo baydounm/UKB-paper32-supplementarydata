@@ -1,0 +1,356 @@
+
+. 
+. 
+. ************DATA MANAGEMENT FOR THE NFL --> SLEEP AND SLEEP --> NFL ANALYSIS***********************
+. 
+. ***CENTER CONTINUOUS VARIABLES INCLUDING EXPOSURES AND BASELINE SLEEP DURATION VARIABLES*************
+. 
+. **CENTER LNNFL: WAVES 1, 3 AND 4**
+. 
+. 
+. **WAVE 1**
+. capture drop Lnw1NFL
+
+. gen Lnw1NFL=ln(w1NFL)
+(6,301 missing values generated)
+
+. 
+. su Lnw1NFL if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw1NFL |        694     1.98066     .507305   .2497199   4.355302
+
+. 
+. capture drop Lnw1NFLcenter
+
+. gen Lnw1NFLcenter=Lnw1NFL-1.98066 
+(6,301 missing values generated)
+
+. 
+. 
+. **WAVE 3**
+. capture drop Lnw3NFL
+
+. gen Lnw3NFL=ln(w3NFL)
+(6,245 missing values generated)
+
+. 
+. su Lnw3NFL if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        709    2.173124    .5677821  -.1807307   5.371432
+
+. 
+. capture drop Lnw3NFLcenter
+
+. gen Lnw3NFLcenter=Lnw3NFL- 2.173124 
+(6,245 missing values generated)
+
+. 
+. **WAVE 4**
+. capture drop Lnw4NFL
+
+. gen Lnw4NFL=ln(w4NFL)
+(6,250 missing values generated)
+
+. 
+. su Lnw4NFL if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw4NFL |        707    2.342472    .5746096    .116953   5.142217
+
+. 
+. capture drop Lnw4NFLcenter
+
+. gen Lnw4NFLcenter=Lnw4NFL-  2.342472 
+(6,250 missing values generated)
+
+. 
+. 
+. **RE-LN TRANSFORM V1 GDF15**
+. 
+. capture drop Lnw1GDF15
+
+. gen Lnw1GDF15=ln(w1GDF_conc)
+(6,014 missing values generated)
+
+. 
+. 
+. 
+. **CENTER LNGDF-15: WAVE 1**
+. su Lnw1GDF15 if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   Lnw1GDF15 |      1,036    6.557166    .7007822   4.434795   9.474976
+
+. 
+. capture drop Lnw1GDF15center
+
+. gen Lnw1GDF15center=Lnw1GDF15- 6.557166 
+(6,014 missing values generated)
+
+. 
+. **Generate Global SLEEP MEASURES -- LONGITUDINAL**
+. capture drop SleepGlobalscore
+
+. gen SleepGlobalscore=SleepDuration+DaytimeDysfunction+SleepDisturbance+SleepLatency+SleepQuality 
+(4,904 missing values generated)
+
+. 
+. su SleepGlobalscore if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |      1,548    6.443798    3.270019          0         15
+
+. su SleepGlobalscore if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepGloba~e |      1,907    5.895123     3.27596          0         15
+
+. 
+. **Generate Global SLEEP MEASURES, W3 -- LONGITUDINAL**
+. capture drop w3SleepGlobalscore
+
+. gen w3SleepGlobalscore=w3SleepDuration+w3DaytimeDysfunction+w3SleepDisturbance+w3SleepLatency+w3SleepQuality 
+(3,975 missing values generated)
+
+. 
+. su w3SleepGlobalscore if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3SleepGlo~e |      1,548    6.443798    3.270019          0         15
+
+. 
+. **Generate Global SLEEP MEASURES, W4 -- LONGITUDINAL**
+. capture drop w4SleepGlobalscore
+
+. gen w4SleepGlobalscore=w4SleepDuration+w4DaytimeDysfunction+w4SleepDisturbance+w4SleepLatency+w4SleepQuality 
+(2,822 missing values generated)
+
+. 
+. su w4SleepGlobalscore if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w4SleepGlo~e |      1,907    5.895123     3.27596          0         15
+
+. 
+. **CENTER W3 SLEEP MEASURES**
+. * Center variables at their sample means
+. foreach var in w3SleepDuration w3DaytimeDysfunction w3SleepDisturbance ///
+>                w3SleepLatency w3SleepQuality {
+  2. 
+.     quietly summarize `var' if !missing(`var') & HNDwave==3
+  3.     generate `var'center = `var' - r(mean)
+  4.     label variable `var'center "`var' centered at mean"
+  5. }
+(3,881 missing values generated)
+(3,930 missing values generated)
+(3,931 missing values generated)
+(3,887 missing values generated)
+(3,890 missing values generated)
+
+. 
+. 
+. **w3Age**
+. 
+. su w3Age if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |      2,468    52.97776    9.033023       32.9         73
+
+. 
+. capture drop w3Agecenter53
+
+. gen w3Agecenter53=w3Age-53
+(1,482 missing values generated)
+
+. 
+. capture drop w3Agebr
+
+. gen w3Agebr=.
+(8,359 missing values generated)
+
+. replace w3Agebr=0 if w3Age<=50 & w3Age~=.
+(2,557 real changes made)
+
+. replace w3Agebr=1 if w3Age>50 & w3Age~=.
+(4,320 real changes made)
+
+. 
+. tab w3Agebr if HNDwave==1
+
+    w3Agebr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        912       36.95       36.95
+          1 |      1,556       63.05      100.00
+------------+-----------------------------------
+      Total |      2,468      100.00
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **w1WRATtotal**
+. 
+. su w1WRATtotal if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |      2,987    41.94576    8.239695          4         57
+
+. 
+. capture drop w1WRATtotalcenter42
+
+. gen w1WRATtotalcenter42=w1WRATtotal-42
+(870 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **w3HEI**
+. 
+. su w3HEI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |      2,140     46.2576    12.05283   16.62035   98.33624
+
+. 
+. capture drop w3HEIcenter46
+
+. gen w3HEIcenter46=w3HEI-46
+(2,303 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **w3BMI
+. 
+. su w3BMI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |      2,291    30.63998    7.955704       12.3         88
+
+. 
+. capture drop w3BMIcenter30
+
+. gen w3BMIcenter30=w3BMI-30
+(1,893 missing values generated)
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. **w3CES
+. 
+. su w3CES if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |      2,254    15.81233    11.65942          0         56
+
+. 
+. capture drop w3CEScenter16
+
+. gen w3CEScenter16=w3CES-16
+(1,985 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **w3VitDtotal25OHd3**
+. 
+. su w3VitDtotal25OHd3 if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |      2,264    19.84563     10.5624        3.9         91
+
+. 
+. capture drop w3VitDtotal25OHcenter22
+
+. gen w3VitDtotal25OHcenter22=w3VitDtotal25OH-22
+(1,974 missing values generated)
+
+. 
+. 
+. 
+. **w3RDW**
+. su w3RDW if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |      2,267    14.46855    1.745698       11.6         35
+
+. 
+. capture drop w3RDWcenter14
+
+. gen w3RDWcenter14=w3RDW-14
+(1,966 missing values generated)
+
+. 
+. 
+. **w3FolateSI**
+. 
+. su w3FolateSI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |      2,262     34.3464    14.98231      2.486       56.5
+
+. 
+. capture drop w3FolateSIcenter34
+
+. gen w3FolateSIcenter34=w3FolateSI-34
+(1,979 missing values generated)
+
+. 
+. 
+. 
+. **w3B12SI**
+.  
+. su w3B12SI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |      2,262    354.5421     185.406     73.062     1549.8
+
+. 
+. capture drop w3B12SIcenter354
+
+. gen w3B12SIcenter354=w3B12SI-354
+(1,979 missing values generated)
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. capture log close

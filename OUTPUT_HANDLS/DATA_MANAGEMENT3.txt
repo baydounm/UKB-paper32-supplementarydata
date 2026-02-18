@@ -1,0 +1,2584 @@
+
+. 
+. 
+. 
+. 
+. 
+. ***************************GENERATE LONGITUDINAL SLEEP VARIABLES HERE***************************************************
+. 
+. use  NFL_DATAW1W3W4_merge.dta,clear
+
+. 
+. ************************Sleep duration***********************************
+. 
+. **tab PSQ4
+. 
+. **   Hours of |
+. **     actual |
+. **  sleep per |
+. **   night in |
+. ** past month |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **         >7 |        219       13.86       13.86
+. **        6-7 |        527       33.35       47.22
+. **        5-6 |        523       33.10       80.32
+. **         <5 |        311       19.68      100.00
+. **------------+-----------------------------------
+. **      Total |      1,580      100.00
+. 
+. 
+. **tab PSQI04
+. 
+. **     PSQI04 |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |          1        0.05        0.05
+. **          1 |          6        0.31        0.36
+. **          2 |         33        1.72        2.08
+. **        2.5 |          4        0.21        2.29
+. **          3 |         81        4.22        6.51
+. **        3.5 |         16        0.83        7.35
+. **          4 |        251       13.08       20.43
+. **        4.5 |         34        1.77       22.20
+. **          5 |        340       17.72       39.92
+. **        5.5 |         44        2.29       42.21
+. **          6 |        407       21.21       63.42
+. **        6.5 |         48        2.50       65.92
+. **       6.75 |          1        0.05       65.97
+. **          7 |        310       16.15       82.13
+. **        7.5 |         18        0.94       83.06
+. **          8 |        237       12.35       95.41
+. **        8.5 |         12        0.63       96.04
+. **          9 |         41        2.14       98.18
+. **         10 |         24        1.25       99.43
+. **         11 |          2        0.10       99.53
+. **         12 |          6        0.31       99.84
+. **        500 |          1        0.05       99.90
+. **       1400 |          1        0.05       99.95
+. **       1800 |          1        0.05      100.00
+. **------------+-----------------------------------
+. **      Total |      1,919      100.00
+. 
+. 
+. 
+. su PSQC3 if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       PSQC3 |      1,580    1.586076    .9560625          0          3
+
+. tab PSQC3 if HNDwave==3
+
+      PSQC3 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        219       13.86       13.86
+          1 |        527       33.35       47.22
+          2 |        523       33.10       80.32
+          3 |        311       19.68      100.00
+------------+-----------------------------------
+      Total |      1,580      100.00
+
+. describe PSQC3
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQC3           byte    %8.0g                 
+
+. 
+. su PSQIsleepDur if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+PSQIsleepDur |      1,916    1.305846     1.15593          0          3
+
+. tab PSQIsleepDur if HNDwave==4
+
+PSQIsleepDu |
+          r |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        650       33.92       33.92
+          1 |        456       23.80       57.72
+          2 |        384       20.04       77.77
+          3 |        426       22.23      100.00
+------------+-----------------------------------
+      Total |      1,916      100.00
+
+. describe PSQIsleepDur 
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQIsleepDur    byte    %8.0g                 
+
+. 
+. 
+. capture drop SleepDuration
+
+. gen SleepDuration=.
+(8,359 missing values generated)
+
+. replace SleepDuration=PSQC3 if HNDwave==3
+(1,580 real changes made)
+
+. replace SleepDuration=PSQIsleepDur if HNDwave==4
+(1,916 real changes made)
+
+. 
+. label var SleepDuration "Sleep duration, categorical, waves 3 and 4"
+
+. label define SleepDuration 0 ">7" 1 "6-7" 2 "5-6" 3 "<5"
+
+. label var SleepDuration SleepDuration
+
+. 
+. tab SleepDuration
+
+SleepDurati |
+         on |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        869       24.86       24.86
+          1 |        983       28.12       52.97
+          2 |        907       25.94       78.92
+          3 |        737       21.08      100.00
+------------+-----------------------------------
+      Total |      3,496      100.00
+
+. 
+. bysort HNDwave: su SleepDuration
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDurat~n |          0
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDurat~n |      1,580    1.586076    .9560625          0          3
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDurat~n |      1,916    1.305846     1.15593          0          3
+
+
+. 
+. corr SleepDuration PSQC3 
+(obs=1,580)
+
+             | SleepD~n    PSQC3
+-------------+------------------
+SleepDurat~n |   1.0000
+       PSQC3 |   1.0000   1.0000
+
+
+. 
+. corr SleepDuration PSQIsleepDur
+(obs=1,916)
+
+             | SleepD~n PSQIsl~r
+-------------+------------------
+SleepDurat~n |   1.0000
+PSQIsleepDur |   1.0000   1.0000
+
+
+. 
+. tab SleepDuration if HNDwave==3
+
+SleepDurati |
+         on |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        219       13.86       13.86
+          1 |        527       33.35       47.22
+          2 |        523       33.10       80.32
+          3 |        311       19.68      100.00
+------------+-----------------------------------
+      Total |      1,580      100.00
+
+. tab SleepDuration if HNDwave==4
+
+SleepDurati |
+         on |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        650       33.92       33.92
+          1 |        456       23.80       57.72
+          2 |        384       20.04       77.77
+          3 |        426       22.23      100.00
+------------+-----------------------------------
+      Total |      1,916      100.00
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. *********************Sleep-related Daytime Dysfunction*****************************
+. 
+. **wave 3
+. 
+. tab PSQC7
+
+      PSQC7 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        672       42.99       42.99
+          1 |        561       35.89       78.89
+          2 |        271       17.34       96.23
+          3 |         59        3.77      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. 
+. **PSQ Daytime |
+. **dysfunction |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        672       42.99       42.99
+. **          1 |        561       35.89       78.89
+. **          2 |        271       17.34       96.23
+. **          3 |         59        3.77      100.00
+. **------------+-----------------------------------
+. **      Total |      1,563      100.00
+. 
+. 
+. **wave 4**
+. 
+. 
+. tab PSQIdysfunc
+
+PSQIdysfunc |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,149       60.00       60.00
+          1 |        322       16.81       76.81
+          2 |        296       15.46       92.27
+          3 |        148        7.73      100.00
+------------+-----------------------------------
+      Total |      1,915      100.00
+
+. 
+. **PSQIdysfunc |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |      1,149       60.00       60.00
+. **          1 |        322       16.81       76.81
+. **          2 |        296       15.46       92.27
+. **          3 |        148        7.73      100.00
+. **------------+-----------------------------------
+. **      Total |      1,915      100.00
+. 
+. 
+. 
+. 
+. su PSQC7 if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       PSQC7 |      1,563    .8189379    .8497041          0          3
+
+. tab PSQC7 if HNDwave==3
+
+      PSQC7 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        672       42.99       42.99
+          1 |        561       35.89       78.89
+          2 |        271       17.34       96.23
+          3 |         59        3.77      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. describe PSQC7
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQC7           byte    %8.0g                 
+
+. 
+. su PSQIdysfunc if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ PSQIdysfunc |      1,915    .7091384    .9897569          0          3
+
+. tab PSQIdysfunc if HNDwave==4
+
+PSQIdysfunc |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,149       60.00       60.00
+          1 |        322       16.81       76.81
+          2 |        296       15.46       92.27
+          3 |        148        7.73      100.00
+------------+-----------------------------------
+      Total |      1,915      100.00
+
+. describe PSQIdysfunc 
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQIdysfunc     byte    %8.0g                 
+
+. 
+. 
+. capture drop DaytimeDysfunction
+
+. gen DaytimeDysfunction=.
+(8,359 missing values generated)
+
+. replace DaytimeDysfunction=PSQC7 if HNDwave==3
+(1,563 real changes made)
+
+. replace DaytimeDysfunction=PSQIdysfunc if HNDwave==4
+(1,915 real changes made)
+
+. 
+. 
+. 
+. label var DaytimeDysfunction "Daytime Dysfunction, categorical, waves 3 and 4"
+
+. label define DaytimeDysfunction 0 "Good" 1 "Acceptable" 2 "Fair" 3 "Poor"
+
+. label var DaytimeDysfunction DaytimeDysfunction
+
+. 
+. tab DaytimeDysfunction
+
+DaytimeDysf |
+    unction |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,821       52.36       52.36
+          1 |        883       25.39       77.75
+          2 |        567       16.30       94.05
+          3 |        207        5.95      100.00
+------------+-----------------------------------
+      Total |      3,478      100.00
+
+. 
+. bysort HNDwave: su DaytimeDysfunction
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+DaytimeDys~n |          0
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+DaytimeDys~n |      1,563    .8189379    .8497041          0          3
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+DaytimeDys~n |      1,915    .7091384    .9897569          0          3
+
+
+. 
+. corr DaytimeDysfunction PSQC7
+(obs=1,563)
+
+             | Daytim~n    PSQC7
+-------------+------------------
+DaytimeDys~n |   1.0000
+       PSQC7 |   1.0000   1.0000
+
+
+. 
+. corr DaytimeDysfunction PSQIdysfunc
+(obs=1,915)
+
+             | Daytim~n PSQIdy~c
+-------------+------------------
+DaytimeDys~n |   1.0000
+ PSQIdysfunc |   1.0000   1.0000
+
+
+. 
+. tab DaytimeDysfunction if HNDwave==3
+
+DaytimeDysf |
+    unction |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        672       42.99       42.99
+          1 |        561       35.89       78.89
+          2 |        271       17.34       96.23
+          3 |         59        3.77      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. tab DaytimeDysfunction if HNDwave==4
+
+DaytimeDysf |
+    unction |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,149       60.00       60.00
+          1 |        322       16.81       76.81
+          2 |        296       15.46       92.27
+          3 |        148        7.73      100.00
+------------+-----------------------------------
+      Total |      1,915      100.00
+
+. 
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. ****************Sleep Disturbance*********************
+. 
+. **Wave 3**
+. 
+. tab PSQC5
+
+      PSQC5 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        155        9.92        9.92
+          1 |        903       57.77       67.69
+          2 |        441       28.21       95.91
+          3 |         64        4.09      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. 
+. 
+. **PSQ Sleep |
+. **disturbance |
+. **          s |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        155        9.92        9.92
+. **          1 |        903       57.77       67.69
+. **          2 |        441       28.21       95.91
+. **          3 |         64        4.09      100.00
+. **------------+-----------------------------------
+. **      Total |      1,563      100.00
+. 
+. 
+. **wave 4**
+. 
+. 
+. tab PSQIsleepDis
+
+PSQIsleepDi |
+          s |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        129        6.72        6.72
+          1 |      1,067       55.60       62.32
+          2 |        681       35.49       97.81
+          3 |         42        2.19      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. 
+. 
+. **PSQIsleepDi |
+. **          s |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        129        6.72        6.72
+. **          1 |      1,067       55.60       62.32
+. **          2 |        681       35.49       97.81
+. **          3 |         42        2.19      100.00
+. **------------+-----------------------------------
+. **      Total |      1,919      100.00
+. 
+. su PSQC5 if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       PSQC5 |      1,563    1.264875    .6893843          0          3
+
+. tab PSQC5 if HNDwave==3
+
+      PSQC5 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        155        9.92        9.92
+          1 |        903       57.77       67.69
+          2 |        441       28.21       95.91
+          3 |         64        4.09      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. describe PSQC5
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQC5           byte    %8.0g                 
+
+. 
+. su PSQIsleepDis if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+PSQIsleepDis |      1,919    1.331423    .6324618          0          3
+
+. tab PSQIsleepDis if HNDwave==4
+
+PSQIsleepDi |
+          s |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        129        6.72        6.72
+          1 |      1,067       55.60       62.32
+          2 |        681       35.49       97.81
+          3 |         42        2.19      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. describe PSQIsleepDis 
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQIsleepDis    byte    %8.0g                 
+
+. 
+. 
+. 
+. capture drop SleepDisturbance
+
+. gen SleepDisturbance=.
+(8,359 missing values generated)
+
+. replace SleepDisturbance=PSQC5 if HNDwave==3
+(1,563 real changes made)
+
+. replace SleepDisturbance=PSQIsleepDis if HNDwave==4
+(1,919 real changes made)
+
+. 
+. 
+. 
+. label var SleepDisturbance "Sleep Disturbance, categorical, waves 3 and 4"
+
+. label define SleepDisturbance 0 "Good" 1 "Acceptable" 2 "Fair" 3 "Poor"
+
+. label var SleepDisturbance SleepDisturbance
+
+. 
+. tab SleepDisturbance
+
+SleepDistur |
+      bance |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        284        8.16        8.16
+          1 |      1,970       56.58       64.73
+          2 |      1,122       32.22       96.96
+          3 |        106        3.04      100.00
+------------+-----------------------------------
+      Total |      3,482      100.00
+
+. 
+. bysort HNDwave: su SleepDisturbance
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDistu~e |          0
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDistu~e |      1,563    1.264875    .6893843          0          3
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepDistu~e |      1,919    1.331423    .6324618          0          3
+
+
+. 
+. corr SleepDisturbance PSQC5
+(obs=1,563)
+
+             | SleepD~e    PSQC5
+-------------+------------------
+SleepDistu~e |   1.0000
+       PSQC5 |   1.0000   1.0000
+
+
+. 
+. corr SleepDisturbance PSQIsleepDis
+(obs=1,919)
+
+             | SleepD~e PSQIs~is
+-------------+------------------
+SleepDistu~e |   1.0000
+PSQIsleepDis |   1.0000   1.0000
+
+
+. 
+. tab SleepDisturbance if HNDwave==3
+
+SleepDistur |
+      bance |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        155        9.92        9.92
+          1 |        903       57.77       67.69
+          2 |        441       28.21       95.91
+          3 |         64        4.09      100.00
+------------+-----------------------------------
+      Total |      1,563      100.00
+
+. tab SleepDisturbance if HNDwave==4
+
+SleepDistur |
+      bance |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        129        6.72        6.72
+          1 |      1,067       55.60       62.32
+          2 |        681       35.49       97.81
+          3 |         42        2.19      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. 
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. **************SLEEP LATENCY******************
+. 
+. **Wave 3**
+. 
+. tab PSQC2
+
+      PSQC2 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        294       18.63       18.63
+          1 |        502       31.81       50.44
+          2 |        396       25.10       75.54
+          3 |        386       24.46      100.00
+------------+-----------------------------------
+      Total |      1,578      100.00
+
+. 
+. **  PSQ Sleep |
+. **    latency |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        294       18.63       18.63
+. **          1 |        502       31.81       50.44
+. **          2 |        396       25.10       75.54
+. **          3 |        386       24.46      100.00
+. **------------+-----------------------------------
+. **      Total |      1,578      100.00
+. 
+. 
+. **wave 4**
+. 
+. 
+. tab PSQIsleepLat
+
+PSQIsleepLa |
+          t |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        803       41.95       41.95
+          1 |        275       14.37       56.32
+          2 |        290       15.15       71.47
+          3 |        546       28.53      100.00
+------------+-----------------------------------
+      Total |      1,914      100.00
+
+. 
+. **PSQIsleepLa |
+. **          t |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        803       41.95       41.95
+. **          1 |        275       14.37       56.32
+. **          2 |        290       15.15       71.47
+. **          3 |        546       28.53      100.00
+. **------------+-----------------------------------
+. **      Total |      1,914      100.00
+. 
+. 
+. 
+. 
+. su PSQC2 if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       PSQC2 |      1,578    1.553866      1.0534          0          3
+
+. tab PSQC2 if HNDwave==3
+
+      PSQC2 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        294       18.63       18.63
+          1 |        502       31.81       50.44
+          2 |        396       25.10       75.54
+          3 |        386       24.46      100.00
+------------+-----------------------------------
+      Total |      1,578      100.00
+
+. describe PSQC2
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQC2           byte    %8.0g                 
+
+. 
+. su PSQIsleepLat if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+PSQIsleepLat |      1,914    1.302508    1.273365          0          3
+
+. tab PSQIsleepLat if HNDwave==4
+
+PSQIsleepLa |
+          t |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        803       41.95       41.95
+          1 |        275       14.37       56.32
+          2 |        290       15.15       71.47
+          3 |        546       28.53      100.00
+------------+-----------------------------------
+      Total |      1,914      100.00
+
+. describe PSQIsleepLat 
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQIsleepLat    byte    %8.0g                 
+
+. 
+. 
+. 
+. capture drop SleepLatency
+
+. gen SleepLatency=.
+(8,359 missing values generated)
+
+. replace SleepLatency=PSQC2 if HNDwave==3
+(1,578 real changes made)
+
+. replace SleepLatency=PSQIsleepLat if HNDwave==4
+(1,914 real changes made)
+
+. 
+. 
+. 
+. label var SleepLatency "Sleep Latency, categorical, waves 3 and 4"
+
+. label define SleepLatency 0 "Good" 1 "Acceptable" 2 "Fair" 3 "Poor"
+
+. label var SleepLatency SleepLatency
+
+. 
+. tab SleepLatency
+
+SleepLatenc |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,097       31.41       31.41
+          1 |        777       22.25       53.67
+          2 |        686       19.64       73.31
+          3 |        932       26.69      100.00
+------------+-----------------------------------
+      Total |      3,492      100.00
+
+. 
+. bysort HNDwave: su SleepLatency
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepLatency |          0
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepLatency |      1,578    1.553866      1.0534          0          3
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepLatency |      1,914    1.302508    1.273365          0          3
+
+
+. 
+. corr SleepLatency PSQC2
+(obs=1,578)
+
+             | SleepL~y    PSQC2
+-------------+------------------
+SleepLatency |   1.0000
+       PSQC2 |   1.0000   1.0000
+
+
+. 
+. corr SleepLatency PSQIsleepLat
+(obs=1,914)
+
+             | SleepL~y PSQIsl~t
+-------------+------------------
+SleepLatency |   1.0000
+PSQIsleepLat |   1.0000   1.0000
+
+
+. 
+. tab SleepLatency if HNDwave==3
+
+SleepLatenc |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        294       18.63       18.63
+          1 |        502       31.81       50.44
+          2 |        396       25.10       75.54
+          3 |        386       24.46      100.00
+------------+-----------------------------------
+      Total |      1,578      100.00
+
+. tab SleepLatency if HNDwave==4
+
+SleepLatenc |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        803       41.95       41.95
+          1 |        275       14.37       56.32
+          2 |        290       15.15       71.47
+          3 |        546       28.53      100.00
+------------+-----------------------------------
+      Total |      1,914      100.00
+
+. 
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. 
+. *************SLEEP QUALITY*******************
+. **Wave 3**
+. 
+. tab PSQC1
+
+      PSQC1 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        279       17.69       17.69
+          1 |        807       51.17       68.86
+          2 |        340       21.56       90.42
+          3 |        151        9.58      100.00
+------------+-----------------------------------
+      Total |      1,577      100.00
+
+. 
+. **  PSQ Sleep |
+. **    quality |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        279       17.69       17.69
+. **          1 |        807       51.17       68.86
+. **          2 |        340       21.56       90.42
+. **          3 |        151        9.58      100.00
+. **------------+-----------------------------------
+. **      Total |      1,577      100.00
+. 
+. 
+. 
+. **wave 4**
+. 
+. 
+. tab PSQIsleepQual
+
+PSQIsleepQu |
+         al |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        467       24.34       24.34
+          1 |        756       39.40       63.73
+          2 |        446       23.24       86.97
+          3 |        250       13.03      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. 
+. **PSQIsleepQu |
+. **         al |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          0 |        467       24.34       24.34
+. **          1 |        756       39.40       63.73
+. **          2 |        446       23.24       86.97
+. **          3 |        250       13.03      100.00
+. **------------+-----------------------------------
+. **      Total |      1,919      100.00
+. 
+. 
+. 
+. su PSQC1 if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       PSQC1 |      1,577    1.230184    .8502923          0          3
+
+. tab PSQC1 if HNDwave==3
+
+      PSQC1 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        279       17.69       17.69
+          1 |        807       51.17       68.86
+          2 |        340       21.56       90.42
+          3 |        151        9.58      100.00
+------------+-----------------------------------
+      Total |      1,577      100.00
+
+. describe PSQC1
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQC1           byte    %8.0g                 
+
+. 
+. su PSQIsleepQual if HNDwave==4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+PSQIsleepQ~l |      1,919    1.249609    .9669829          0          3
+
+. tab PSQIsleepQual if HNDwave==4
+
+PSQIsleepQu |
+         al |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        467       24.34       24.34
+          1 |        756       39.40       63.73
+          2 |        446       23.24       86.97
+          3 |        250       13.03      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. describe PSQIsleepQual 
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+PSQIsleepQual   byte    %8.0g                 
+
+. 
+. 
+. 
+. capture drop SleepQuality
+
+. gen SleepQuality=.
+(8,359 missing values generated)
+
+. replace SleepQuality=PSQC1 if HNDwave==3
+(1,577 real changes made)
+
+. replace SleepQuality=PSQIsleepQual if HNDwave==4
+(1,919 real changes made)
+
+. 
+. 
+. 
+. label var SleepQuality "Sleep Quality, categorical, waves 3 and 4"
+
+. label define SleepQuality 0 "Good" 1 "Acceptable" 2 "Fair" 3 "Poor"
+
+. label var SleepQuality SleepQuality
+
+. 
+. tab SleepQuality
+
+SleepQualit |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        746       21.34       21.34
+          1 |      1,563       44.71       66.05
+          2 |        786       22.48       88.53
+          3 |        401       11.47      100.00
+------------+-----------------------------------
+      Total |      3,496      100.00
+
+. 
+. bysort HNDwave: su SleepQuality
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepQuality |          0
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepQuality |      1,577    1.230184    .8502923          0          3
+
+----------------------------------------------------------------------------------------------------------------------------------------
+-> HNDwave = 4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+SleepQuality |      1,919    1.249609    .9669829          0          3
+
+
+. 
+. corr SleepQuality PSQC1
+(obs=1,577)
+
+             | SleepQ~y    PSQC1
+-------------+------------------
+SleepQuality |   1.0000
+       PSQC1 |   1.0000   1.0000
+
+
+. 
+. corr SleepQuality PSQIsleepQual
+(obs=1,919)
+
+             | SleepQ~y PSQIsl~l
+-------------+------------------
+SleepQuality |   1.0000
+PSQIsleepQ~l |   1.0000   1.0000
+
+
+. 
+. tab SleepQuality if HNDwave==3
+
+SleepQualit |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        279       17.69       17.69
+          1 |        807       51.17       68.86
+          2 |        340       21.56       90.42
+          3 |        151        9.58      100.00
+------------+-----------------------------------
+      Total |      1,577      100.00
+
+. tab SleepQuality if HNDwave==4
+
+SleepQualit |
+          y |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        467       24.34       24.34
+          1 |        756       39.40       63.73
+          2 |        446       23.24       86.97
+          3 |        250       13.03      100.00
+------------+-----------------------------------
+      Total |      1,919      100.00
+
+. 
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. 
+. **STEP 5: MERGE SLEEP LONG FORMAT WITH WAVE 1 COVARIATES**
+. 
+. use  NFL_DATAW1W3W4_merge,clear
+
+. sort HNDID
+
+. capture drop _merge
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. use Wave1_HANDLSdata,clear
+
+. sort HNDID
+
+. capture drop _merge
+
+. capture drop HNDwave
+
+. save Wave1_HANDLSdatasmall, replace
+file Wave1_HANDLSdatasmall.dta saved
+
+. 
+. 
+. use  NFL_DATAW1W3W4_merge,clear
+
+. merge HNDID using Wave1_HANDLSdatasmall
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. save  HANDLS_paper70_UKBPAPER32_NFLTOSLEEP, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          3 |      8,359      100.00      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. 
+. 
+. **     _merge |      Freq.     Percent        Cum.
+. **------------+-----------------------------------
+. **          3 |      8,359      100.00      100.00
+. **------------+-----------------------------------
+. **      Total |      8,359      100.00
+. 
+. 
+. 
+. **STEP 8: MERGE WITH WAVE 3 HANDLS DATASET**
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. use Wave3_HANDLSdata,clear
+
+. capture drop HNDwave
+
+. save Wave3_HANDLSdatasmall, replace
+file Wave3_HANDLSdatasmall.dta saved
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file Wave3_HANDLSdatasmall.dta saved
+
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,clear
+
+. merge HNDID using Wave3_HANDLSdatasmall
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. tab HNDwave
+
+    HNDwave |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      3,720       44.50       44.50
+          3 |      2,468       29.53       74.03
+          4 |      2,171       25.97      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. 
+. 
+. 
+. **STEP 9: MERGE WITH WAVE 4 SLEEP DATASET**
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. use Wave4_HANDLSdata,clear
+
+. capture drop HNDwave
+
+. save Wave4_HANDLSdatasmall, replace
+file Wave4_HANDLSdatasmall.dta saved
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file Wave4_HANDLSdatasmall.dta saved
+
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,clear
+
+. merge HNDID using Wave4_HANDLSdatasmall
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. tab HNDwave
+
+    HNDwave |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      3,720       44.50       44.50
+          3 |      2,468       29.53       74.03
+          4 |      2,171       25.97      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **STEP 10: SPLIT LONG DATA WITH NEWLY CREATED VARIABLES INTO WAVES 3 AND 4 VARAIBLES, ADD STUBS**
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,replace
+
+. 
+. keep if HNDwave==3
+(5,891 observations deleted)
+
+. keep HNDID SleepDuration DaytimeDysfunction SleepDisturbance SleepLatency SleepQuality
+
+. save SLEEPVARIABLESw3small, replace
+file SLEEPVARIABLESw3small.dta saved
+
+. addstub SleepDuration-SleepQuality, stub(w3)
+
+. sort HNDID
+
+. 
+. save, replace
+file SLEEPVARIABLESw3small.dta saved
+
+. 
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,replace
+
+. 
+. keep if HNDwave==4
+(6,188 observations deleted)
+
+. keep HNDID SleepDuration DaytimeDysfunction SleepDisturbance SleepLatency SleepQuality
+
+. save SLEEPVARIABLESw4small, replace
+file SLEEPVARIABLESw4small.dta saved
+
+. addstub SleepDuration-SleepQuality, stub(w4)
+
+. sort HNDID
+
+. 
+. save, replace
+file SLEEPVARIABLESw4small.dta saved
+
+. 
+. 
+. **STEP 11: MERGE FINAL DATASET WITH THE NEW SMALL SLEEP DATASETS FOR WAVES 3 AND 4**
+. 
+. 
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. merge HNDID using SLEEPVARIABLESw3small
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      1,482       17.73       17.73
+          3 |      6,877       82.27      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. merge HNDID using SLEEPVARIABLESw4small
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      2,076       24.84       24.84
+          3 |      6,283       75.16      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. keep if HNDwave==1 | HNDwave==3 | HNDwave==4
+(0 observations deleted)
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **STEP 12: CREATE TIME VARIABLES**
+. 
+. **TIMEW3W4**
+. 
+. capture drop timew3w4
+
+. gen timew3w4=w4Age-w3Age
+(2,536 missing values generated)
+
+. replace timew3w4=0 if HNDwave==3
+(2,465 real changes made)
+
+. replace timew3w4=. if HNDwave==1
+(1,941 real changes made, 1,941 to missing)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **TIMEW1W3**
+. 
+. capture drop timew1w3
+
+. gen timew1w3=w3Age-w1Age
+(1,482 missing values generated)
+
+. replace timew1w3=0 if HNDwave==1
+(3,720 real changes made)
+
+. replace timew1w3=. if HNDwave==4
+(1,941 real changes made, 1,941 to missing)
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **STEP 13: GENERATE AND MEAN CENTER EXPOSURES**
+. 
+. **MAIN EXPOSURE: NFL AT WAVE 3**
+. 
+. capture log Lnw3NFL
+
+. gen Lnw3NFL=ln(w3NFL)
+(6,245 missing values generated)
+
+. 
+. su Lnw3NFL if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     Lnw3NFL |        709    2.173124    .5677821  -.1807307   5.371432
+
+. 
+. capture drop Lnw3NFLcenter
+
+. gen Lnw3NFLcenter=Lnw3NFL- 2.173124
+(6,245 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. 
+. **STEP 12: GENERATE AND MEAN CENTER MAIN COVARIATES**
+. 
+. **Demographics, w1 and w3**
+. 
+. **w1Age**
+. su w1Age if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w1Age |      3,720    48.26927    9.357168       29.8       66.2
+
+. gen w1Agecenter48=w1Age-48
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **w3Age**
+. su w3Age if HNDwave==3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3Age |      2,468    52.97776    9.033023       32.9         73
+
+. gen w3Agecenter53=w3Age-53
+(1,482 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **w1w3Agemean**
+. 
+. capture drop w1w3Agemean
+
+. gen w1w3Agemean=(w1Age+w3Age)/2
+(1,482 missing values generated)
+
+. 
+. su w1w3Agemean if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1w3Agemean |      2,468    50.64787    9.014197      31.75      68.65
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. capture drop w1w3Agemeancenter50
+
+. gen w1w3Agemeancenter50=w1w3Agemean-50
+(1,482 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **w1w3Agemeanbr**
+. 
+. capture drop w1w3Agemeanbr
+
+. gen w1w3Agemeanbr=.
+(8,359 missing values generated)
+
+. replace w1w3Agemeanbr=0 if w1w3Agemean<50 & w1w3Agemean~=.
+(3,200 real changes made)
+
+. replace w1w3Agemeanbr=1 if w1w3Agemean>=50 & w1w3Agemean~=.
+(3,677 real changes made)
+
+. 
+. tab w1w3Agemeanbr if HNDwave==1
+
+w1w3Agemean |
+         br |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,143       46.31       46.31
+          1 |      1,325       53.69      100.00
+------------+-----------------------------------
+      Total |      2,468      100.00
+
+. tab w1w3Agemeanbr if HNDwave==3
+
+w1w3Agemean |
+         br |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,143       46.31       46.31
+          1 |      1,325       53.69      100.00
+------------+-----------------------------------
+      Total |      2,468      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **Vitamin D status, wave 3**
+. 
+. su w3VitDtotal25OH if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtota~3 |      2,264    19.84563     10.5624        3.9         91
+
+. histogram w3VitDtotal25OH if HNDwave==1
+(bin=33, start=3.9, width=2.6393939)
+
+. 
+. 
+. capture drop w3VitDtotal25OHcenter22
+
+. gen w3VitDtotal25OHcenter22=w3VitDtotal25OH-22
+(1,974 missing values generated)
+
+. 
+. 
+. su w3VitDtotal25OHcenter22 if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3VitDtot~22 |      2,264   -2.154373     10.5624      -18.1         69
+
+. histogram w3VitDtotal25OHcenter22 if HNDwave==1
+(bin=33, start=-18.1, width=2.639394)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **Sex, Race, PovStat**
+. 
+. tab1 Sex Race PovStat if HNDwave==1
+
+-> tabulation of Sex if HNDwave==1 
+
+        Sex |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Women |      2,035       54.70       54.70
+        Men |      1,685       45.30      100.00
+------------+-----------------------------------
+      Total |      3,720      100.00
+
+-> tabulation of Race if HNDwave==1 
+
+       Race |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |      1,522       40.91       40.91
+      AfrAm |      2,198       59.09      100.00
+------------+-----------------------------------
+      Total |      3,720      100.00
+
+-> tabulation of PovStat if HNDwave==1 
+
+    PovStat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      Above |      2,185       58.74       58.74
+      Below |      1,535       41.26      100.00
+------------+-----------------------------------
+      Total |      3,720      100.00
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **Education**
+. 
+. tab w1EducationYr if HNDwave==1
+
+w1Education |
+         Yr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |          5        0.14        0.14
+          2 |          9        0.25        0.38
+          3 |          5        0.14        0.52
+          4 |          4        0.11        0.63
+          5 |          5        0.14        0.77
+          6 |         31        0.85        1.62
+          7 |         65        1.78        3.40
+          8 |        134        3.67        7.07
+          9 |        213        5.84       12.91
+         10 |        364        9.98       22.90
+         11 |        410       11.24       34.14
+         12 |      1,254       34.38       68.52
+         13 |        254        6.96       75.49
+         14 |        402       11.02       86.51
+         15 |         76        2.08       88.59
+         16 |        246        6.75       95.34
+         17 |         74        2.03       97.37
+         18 |         70        1.92       99.29
+         20 |         26        0.71      100.00
+------------+-----------------------------------
+      Total |      3,647      100.00
+
+. 
+. capture drop w1edubr
+
+. gen w1edubr=.
+(8,359 missing values generated)
+
+. replace w1edubr=1 if w1EducationYr<=8 & w1EducationYr~=.
+(564 real changes made)
+
+. replace w1edubr=2 if w1EducationYr>8 & w1EducationYr<=12
+(4,991 real changes made)
+
+. replace w1edubr=3 if w1EducationYr>12 & w1EducationYr~=.
+(2,666 real changes made)
+
+. 
+. 
+. tab w1edubr if HNDwave==1
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |        258        7.07        7.07
+          2 |      2,241       61.45       68.52
+          3 |      1,148       31.48      100.00
+------------+-----------------------------------
+      Total |      3,647      100.00
+
+. tab w1edubr if HNDwave==3
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |        164        6.74        6.74
+          2 |      1,456       59.82       66.56
+          3 |        814       33.44      100.00
+------------+-----------------------------------
+      Total |      2,434      100.00
+
+. tab w1edubr if HNDwave==4
+
+    w1edubr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |        142        6.64        6.64
+          2 |      1,294       60.47       67.10
+          3 |        704       32.90      100.00
+------------+-----------------------------------
+      Total |      2,140      100.00
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **WRAT total score**
+. 
+. su w1WRATtotal if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1WRATtotal |      2,987    41.94576    8.239695          4         57
+
+. 
+. capture drop w1WRATtotalcenter42
+
+. gen w1WRATtotalcenter42=w1WRATtotal-42
+(870 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **Lifestyle: smoking, drug use, healthy eating index, w1 and w3**
+. 
+. **Current Cigarette Smoking, w1 or w3**
+. 
+. tab1 w1CigaretteCurr w3CigaretteCurr if HNDwave==1 
+
+-> tabulation of w1CigaretteCurr if HNDwave==1 
+
+w1Cigarette |
+       Curr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |      1,262       48.82       48.82
+         No |      1,323       51.18      100.00
+------------+-----------------------------------
+      Total |      2,585      100.00
+
+-> tabulation of w3CigaretteCurr if HNDwave==1 
+
+w3Cigarette |
+       Curr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |        843       40.09       40.09
+         No |      1,260       59.91      100.00
+------------+-----------------------------------
+      Total |      2,103      100.00
+
+. 
+. capture drop w1w3currsmoke
+
+. gen w1w3currsmoke=.
+(8,359 missing values generated)
+
+. replace w1w3currsmoke=1 if w1CigaretteCurr==1 | w3CigaretteCurr==1
+(3,615 real changes made)
+
+. replace w1w3currsmoke=0 if w1w3currsmoke~=1 & w1CigaretteCurr~=. & w3CigaretteCurr~=.
+(2,783 real changes made)
+
+. 
+. 
+. tab w1w3currsmoke if HNDwave==1
+
+w1w3currsmo |
+         ke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        980       40.11       40.11
+          1 |      1,463       59.89      100.00
+------------+-----------------------------------
+      Total |      2,443      100.00
+
+. 
+. 
+. 
+. capture drop w1currsmoke
+
+. gen w1currsmoke=.
+(8,359 missing values generated)
+
+. replace w1currsmoke=1 if w1CigaretteCurr==1
+(3,045 real changes made)
+
+. replace w1currsmoke=0 if w1currsmoke~=1 & w1CigaretteCurr~=.
+(3,345 real changes made)
+
+. 
+. 
+. tab w1currsmoke if HNDwave==1
+
+w1currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,323       51.18       51.18
+          1 |      1,262       48.82      100.00
+------------+-----------------------------------
+      Total |      2,585      100.00
+
+. 
+. capture drop w3currsmoke
+
+. gen w3currsmoke=.
+(8,359 missing values generated)
+
+. replace w3currsmoke=1 if w3CigaretteCurr==1
+(2,378 real changes made)
+
+. replace w3currsmoke=0 if w3currsmoke~=1 & w3CigaretteCurr~=.
+(3,571 real changes made)
+
+. 
+. 
+. tab w3currsmoke if HNDwave==1
+
+w3currsmoke |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,260       59.91       59.91
+          1 |        843       40.09      100.00
+------------+-----------------------------------
+      Total |      2,103      100.00
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **Current drug use, w1 or w3**
+. 
+. tab1 w1MarijCurr w1CokeCurr w1OpiateCurr if HNDwave==1
+
+-> tabulation of w1MarijCurr if HNDwave==1 
+
+w1MarijCurr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |        352       13.65       13.65
+         No |      2,227       86.35      100.00
+------------+-----------------------------------
+      Total |      2,579      100.00
+
+-> tabulation of w1CokeCurr if HNDwave==1 
+
+ w1CokeCurr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |        158        6.10        6.10
+         No |      2,433       93.90      100.00
+------------+-----------------------------------
+      Total |      2,591      100.00
+
+-> tabulation of w1OpiateCurr if HNDwave==1 
+
+w1OpiateCur |
+          r |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |         92        3.67        3.67
+         No |      2,417       96.33      100.00
+------------+-----------------------------------
+      Total |      2,509      100.00
+
+. tab1 w3MarijCurr w3CokeCurr w3OpiateCurr if HNDwave==1
+
+-> tabulation of w3MarijCurr if HNDwave==1 
+
+w3MarijCurr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |        234       11.76       11.76
+         No |      1,756       88.24      100.00
+------------+-----------------------------------
+      Total |      1,990      100.00
+
+-> tabulation of w3CokeCurr if HNDwave==1 
+
+ w3CokeCurr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |         60        3.09        3.09
+         No |      1,882       96.91      100.00
+------------+-----------------------------------
+      Total |      1,942      100.00
+
+-> tabulation of w3OpiateCurr if HNDwave==1 
+
+w3OpiateCur |
+          r |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        Yes |         50        2.66        2.66
+         No |      1,827       97.34      100.00
+------------+-----------------------------------
+      Total |      1,877      100.00
+
+. 
+. 
+. capture drop w1w3currdrugs
+
+. gen w1w3currdrugs=.
+(8,359 missing values generated)
+
+. replace w1w3currdrugs=1 if w1MarijCurr==1 | w1CokeCurr==1 | w1OpiateCurr==1 | w3MarijCurr==1 | w3CokeCurr==1 | w3OpiateCurr==1
+(1,489 real changes made)
+
+. replace w1w3currdrugs=0 if w1w3currdrugs~=1 & w1MarijCurr~=. & w1CokeCurr~=. & w1OpiateCurr~=. & w3MarijCurr~=. & w3CokeCurr~=. & w3Op
+> iateCurr~=.
+(4,048 real changes made)
+
+. 
+. tab w1w3currdrugs if HNDwave==1
+
+w1w3currdru |
+         gs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,427       71.00       71.00
+          1 |        583       29.00      100.00
+------------+-----------------------------------
+      Total |      2,010      100.00
+
+. 
+. 
+. 
+. capture drop w3currdrugs
+
+. gen w3currdrugs=.
+(8,359 missing values generated)
+
+. replace w3currdrugs=1 if w3MarijCurr==1 | w3CokeCurr==1 | w3OpiateCurr==1
+(815 real changes made)
+
+. replace w3currdrugs=0 if w3currdrugs~=1 & w3MarijCurr~=. & w3CokeCurr~=. & w3OpiateCurr~=.
+(4,536 real changes made)
+
+. 
+. tab w3currdrugs if HNDwave==1
+
+w3currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,599       84.78       84.78
+          1 |        287       15.22      100.00
+------------+-----------------------------------
+      Total |      1,886      100.00
+
+. 
+. 
+. capture drop w1currdrugs
+
+. gen w1currdrugs=.
+(8,359 missing values generated)
+
+. replace w1currdrugs=1 if w1MarijCurr==1 | w1CokeCurr==1 | w1OpiateCurr==1
+(1,118 real changes made)
+
+. replace w1currdrugs=0 if w1currdrugs~=1 & w1MarijCurr~=. & w1CokeCurr~=. & w1OpiateCurr~=.
+(5,058 real changes made)
+
+. 
+. tab w1currdrugs if HNDwave==1
+
+w1currdrugs |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,044       81.86       81.86
+          1 |        453       18.14      100.00
+------------+-----------------------------------
+      Total |      2,497      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **Healthy Eating Index, mean of w1 and w3**
+. 
+. 
+. capture drop w1w3HEI
+
+. egen w1w3HEI= rowmean(w1hei2010_total_score w3hei2010_total_score)
+(1,191 missing values generated)
+
+. 
+. su w1w3HEI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1w3HEI |      2,801    44.17699    10.88731   14.81585   89.42492
+
+. 
+. capture drop w1HEI
+
+. gen w1HEI=w1hei2010_total_score
+(2,961 missing values generated)
+
+. 
+. 
+. capture drop w3HEI
+
+. gen w3HEI=w3hei2010_total_score
+(2,303 missing values generated)
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. su w1HEI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w1HEI |      2,177    42.59318    11.48268   12.62117   89.42492
+
+. su w3HEI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3HEI |      2,140     46.2576    12.05283   16.62035   98.33624
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **Adiposity: BMI mean of w1 and w3**
+. 
+. capture drop w1w3BMI
+
+. egen w1w3BMI=rowmean(w1BMI w3BMI)
+(769 missing values generated)
+
+. 
+. su w1w3BMI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1w3BMI |      3,050    30.23171    7.898791   13.32762         88
+
+. su w1BMI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w1BMI |      2,853     30.0263    7.921048   14.35524     70.069
+
+. su w3BMI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3BMI |      2,291    30.63998    7.955704       12.3         88
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. *******FOLATE, B-12 AND RDW************
+. 
+. ********Wave 1***************
+. 
+. 
+. **Change Folate to SI units: ng/mL to nmols/L**
+. 
+. 
+. capture drop w1FolateSI
+
+. gen w1FolateSI=w1Folate*2.260
+(1,579 missing values generated)
+
+. 
+. su w1FolateSI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w1FolateSI |      2,747    32.39508    15.10234      2.486    209.954
+
+.  
+. **Change B-12 to SI units: pg/mL  to pmols/L**
+. 
+. capture drop w1B12SI
+
+. gen w1B12SI=w1B12*0.7380
+(1,573 missing values generated)
+
+. 
+. 
+. su w1B12SI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w1B12SI |      2,749    384.8712    184.9901    104.796    1571.94
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **RDW: no change: as %**
+. 
+. su w1RDW
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w1RDW |      6,774    14.18054    1.731851       11.1       34.9
+
+. 
+. ********Wave 3***************
+. 
+. 
+. **Change Folate to SI units: ng/mL to nmols/L**
+. 
+. 
+. capture drop w3FolateSI
+
+. gen w3FolateSI=w3Folate*2.260
+(1,979 missing values generated)
+
+. 
+. su w3FolateSI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  w3FolateSI |      2,262     34.3464    14.98231      2.486       56.5
+
+.  
+. **Change B-12 to SI units: pg/mL  to pmols/L**
+. 
+. capture drop w3B12SI
+
+. gen w3B12SI=w3B12*0.7380
+(1,979 missing values generated)
+
+. 
+. 
+. su w3B12SI if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     w3B12SI |      2,262    354.5421     185.406     73.062     1549.8
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. **RDW: no change: as %**
+. 
+. su w3RDW
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3RDW |      6,393     14.4522    1.735775       11.6         35
+
+. 
+. 
+. save, replace 
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **CES-D: mean of waves 1 and 3**
+. 
+. capture drop w1w3CESmean
+
+. egen w1w3CESmean=rowmean(w1CES w3CES)
+(872 missing values generated)
+
+. 
+. 
+. su w1w3CESmean if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+ w1w3CESmean |      2,981    15.62848    10.75151          0         55
+
+. su w1CES if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w1CES |      2,736    15.16301    11.44406          0         59
+
+. su w3CES if HNDwave==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       w3CES |      2,254    15.81233    11.65942          0         56
+
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. **Chronic conditions, w1 or w3**
+. 
+. **w1CVhighChol w1CVaFib w1CVangina w1CVcad w1CVchf w1CVmi w1dxHTN w1dxDiabetes
+. **w3CVhighChol w3CVaFib w3CVangina w3CVcad w3CVchf w3CVmi w3dxHTN w3dxDiabetes
+. 
+. //Dyslipidemia, w1 or w3: w1w3CVhighChol//
+. 
+. capture drop w1w3CVhighChol
+
+. gen w1w3CVhighChol=1 if w1CVhighChol==2 | w3CVhighChol==2
+(5,800 missing values generated)
+
+. replace w1w3CVhighChol=0 if w1w3CVhighChol~=1 & w1CVhighChol~=. & w3CVhighChol~=.
+(3,214 real changes made)
+
+. 
+. tab w1w3CVhighChol
+
+w1w3CVhighC |
+        hol |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      3,214       55.67       55.67
+          1 |      2,559       44.33      100.00
+------------+-----------------------------------
+      Total |      5,773      100.00
+
+. tab w1w3CVhighChol if HNDwave==1
+
+w1w3CVhighC |
+        hol |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,133       53.22       53.22
+          1 |        996       46.78      100.00
+------------+-----------------------------------
+      Total |      2,129      100.00
+
+. 
+. 
+. tab w1CVhighChol
+
+w1CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      4,524       73.23       73.23
+        Yes |      1,654       26.77      100.00
+------------+-----------------------------------
+      Total |      6,178      100.00
+
+. tab w1CVhighChol if HNDwave==1
+
+w1CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      1,819       72.85       72.85
+        Yes |        678       27.15      100.00
+------------+-----------------------------------
+      Total |      2,497      100.00
+
+. 
+. 
+. tab w3CVhighChol
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      4,117       63.79       63.79
+        Yes |      2,337       36.21      100.00
+------------+-----------------------------------
+      Total |      6,454      100.00
+
+. tab w3CVhighChol if HNDwave==1
+
+w3CVhighCho |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      1,455       63.68       63.68
+        Yes |        830       36.32      100.00
+------------+-----------------------------------
+      Total |      2,285      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. //Hypertension//
+. 
+. capture drop w1w3dxHTN
+
+. gen w1w3dxHTN=1 if w1dxHTN==2 | w3dxHTN==2
+(3,979 missing values generated)
+
+. replace w1w3dxHTN=0 if w1w3dxHTN~=1 & w1dxHTN~=. & w3dxHTN~=.
+(2,345 real changes made)
+
+. 
+. 
+. tab w1w3dxHTN
+
+  w1w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,345       34.87       34.87
+          1 |      4,380       65.13      100.00
+------------+-----------------------------------
+      Total |      6,725      100.00
+
+. tab w1w3dxHTN if HNDwave==1
+
+  w1w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        822       32.01       32.01
+          1 |      1,746       67.99      100.00
+------------+-----------------------------------
+      Total |      2,568      100.00
+
+. 
+. 
+. 
+. tab w1dxHTN
+
+    w1dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      3,736       54.84       54.84
+        Yes |      3,076       45.16      100.00
+------------+-----------------------------------
+      Total |      6,812      100.00
+
+. tab w1dxHTN if HNDwave==1
+
+    w1dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      1,465       53.27       53.27
+        Yes |      1,285       46.73      100.00
+------------+-----------------------------------
+      Total |      2,750      100.00
+
+. 
+. 
+. tab w3dxHTN
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |      2,738       42.28       42.28
+        Yes |      3,738       57.72      100.00
+------------+-----------------------------------
+      Total |      6,476      100.00
+
+. tab w3dxHTN if HNDwave==1
+
+    w3dxHTN |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         No |        961       41.91       41.91
+        Yes |      1,332       58.09      100.00
+------------+-----------------------------------
+      Total |      2,293      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. //Diabetes//
+. 
+. capture drop w1w3dxDiabetesbr
+
+. gen w1w3dxDiabetesbr=1 if w1dxDiabetes==2 | w3dxDiabetes==2
+(6,421 missing values generated)
+
+. replace w1w3dxDiabetesbr=0 if w1w3dxDiabetesbr~=1 & w1dxDiabetes~=. & w3dxDiabetes~=.
+(4,151 real changes made)
+
+. 
+. 
+. capture drop w1dxDiabetesbr
+
+. gen w1dxDiabetesbr=1 if w1dxDiabetes==2 
+(7,152 missing values generated)
+
+. replace w1dxDiabetesbr=0 if w1dxDiabetesbr~=1 & w1dxDiabetes~=. 
+(5,606 real changes made)
+
+. 
+. 
+. capture drop w3dxDiabetesbr
+
+. gen w3dxDiabetesbr=1 if w3dxDiabetes==2 
+(7,247 missing values generated)
+
+. replace w3dxDiabetesbr=0 if w3dxDiabetesbr~=1 & w3dxDiabetes~=. 
+(5,417 real changes made)
+
+. 
+. 
+. tab w1w3dxDiabetesbr
+
+w1w3dxDiabe |
+      tesbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      4,151       68.17       68.17
+          1 |      1,938       31.83      100.00
+------------+-----------------------------------
+      Total |      6,089      100.00
+
+. tab w1w3dxDiabetesbr if HNDwave==1
+
+w1w3dxDiabe |
+      tesbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,468       66.22       66.22
+          1 |        749       33.78      100.00
+------------+-----------------------------------
+      Total |      2,217      100.00
+
+. 
+. tab w1dxDiabetesbr
+
+w1dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      5,606       82.28       82.28
+          1 |      1,207       17.72      100.00
+------------+-----------------------------------
+      Total |      6,813      100.00
+
+. tab w1dxDiabetesbr if HNDwave==1
+
+w1dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,267       82.26       82.26
+          1 |        489       17.74      100.00
+------------+-----------------------------------
+      Total |      2,756      100.00
+
+. 
+. 
+. tab w3dxDiabetesbr
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      5,417       82.97       82.97
+          1 |      1,112       17.03      100.00
+------------+-----------------------------------
+      Total |      6,529      100.00
+
+. tab w3dxDiabetesbr if HNDwave==1
+
+w3dxDiabete |
+        sbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,919       82.93       82.93
+          1 |        395       17.07      100.00
+------------+-----------------------------------
+      Total |      2,314      100.00
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. 
+. //Cardiovascular disease, w1 or w3: w1w3cvdbr///
+. 
+. capture drop w1w3cvdbr
+
+. gen w1w3cvdbr=.
+(8,359 missing values generated)
+
+. replace w1w3cvdbr=1 if w1CVaFib==2 | w1CVangina==2 | w1CVcad==2 | w1CVchf==2 | w1CVmi==2 | w3CVaFib==2 | w3CVangina==2 | w3CVcad==2 | 
+> w3CVchf==2 | w3CVmi==2 //
+(1,495 real changes made)
+
+. replace w1w3cvdbr=0 if w1w3cvdbr~=1 & w1CVaFib~=. & w1CVangina~=. & w1CVcad~=. & w1CVchf~=. & w1CVmi~=. & w3CVaFib~=. & w3CVangina~=. 
+> & w3CVcad~=. & w3CVchf~=. & w3CVmi~=. 
+(4,080 real changes made)
+
+. 
+. tab w1w3cvdbr if HNDwave==1
+
+  w1w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,432       70.16       70.16
+          1 |        609       29.84      100.00
+------------+-----------------------------------
+      Total |      2,041      100.00
+
+. 
+. 
+. capture drop w1cvdbr
+
+. gen w1cvdbr=.
+(8,359 missing values generated)
+
+. replace w1cvdbr=1 if w1CVaFib==2 | w1CVangina==2 | w1CVcad==2 | w1CVchf==2 | w1CVmi==2 //
+(1,083 real changes made)
+
+. replace w1cvdbr=0 if w1cvdbr~=1 & w1CVaFib~=. & w1CVangina~=. & w1CVcad~=. & w1CVchf~=. & w1CVmi~=. 
+(5,111 real changes made)
+
+. 
+. tab w1cvdbr if HNDwave==1
+
+    w1cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,042       81.58       81.58
+          1 |        461       18.42      100.00
+------------+-----------------------------------
+      Total |      2,503      100.00
+
+. 
+. 
+. 
+. capture drop w3cvdbr
+
+. gen w3cvdbr=.
+(8,359 missing values generated)
+
+. replace w3cvdbr=1 if w3CVaFib==2 | w3CVangina==2 | w3CVcad==2 | w3CVchf==2 | w3CVmi==2 //
+(1,321 real changes made)
+
+. replace w3cvdbr=0 if w3cvdbr~=1 & w3CVaFib~=. & w3CVangina~=. & w3CVcad~=. & w3CVchf~=. & w3CVmi~=. 
+(5,133 real changes made)
+
+. 
+. tab w3cvdbr if HNDwave==1
+
+    w3cvdbr |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,807       79.08       79.08
+          1 |        478       20.92      100.00
+------------+-----------------------------------
+      Total |      2,285      100.00
+
+. 
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. 
+. capture log close

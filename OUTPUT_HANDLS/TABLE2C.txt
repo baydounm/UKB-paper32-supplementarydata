@@ -1,0 +1,1955 @@
+
+. 
+. 
+. cd "E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HANDLS\FINAL
+> _DATA"
+E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HANDLS\FINAL_DATA
+
+. 
+. 
+. ****************************TABLE 2C: MIXED-EFFECT LINEAR REGRESSION MODELS**************************************
+. 
+. use  HANDLS_paper70_UKBPAPER32_NFLTOSLEEP, clear
+
+. 
+. capture drop zSleepLatency
+
+. egen zSleepLatency=std(SleepLatency) if sample_final==1
+(15 missing values generated)
+
+. 
+. capture drop zw3SleepLatency
+
+. egen zw3SleepLatency=std(w3SleepLatency) if sample_final==1
+
+. 
+. 
+. save, replace
+file HANDLS_paper70_UKBPAPER32_NFLTOSLEEP.dta saved
+
+. 
+. 
+. 
+. /****************************************************************************************
+> FULL MIXED-EFFECTS MODEL SET (ALL INCLUDE timew3w4 INTERACTIONS)
+> Tables:
+>   (A) Table 4  : Sleep (zSleepLatency)  -> NfL (zLnNFL)
+>   (B) Table S4 : NfL (zLnNFL)               -> Sleep (zSleepLatency)
+> 
+> Design:
+>   - Long format, waves 3 & 4 only
+>   - Random intercept + random slope for time (timew3w4) at participant (HNDID)
+>   - time interactions included throughout:
+>       * exposure#timew3w4 (baseline vs change)
+>       * covariate#timew3w4 (time-varying adjustment pattern)
+>       * GDF15#timew3w4 and exposure#GDF15#timew3w4 (effect modification of slope)
+> 
+> Assumes variables already exist:
+>   timew3w4, zLnNFL, zSleepLatency, zLnw1GDF15,
+>   w3Age Sex Race PovStat w1edubr w1WRATtotal w3currsmoke w3currdrugs w3HEI
+>   w3BMI w3VitDtotal25OHd3 w3FolateSI w3B12SI w3RDW w3CES w3CVhighChol w3dxHTN
+>   w3dxDiabetesbr w3cvdbr invmills, plus sample_final==1
+> ****************************************************************************************/
+. 
+. *---------------------------*
+. * 0) Load + analysis sample *
+. *---------------------------*
+. use HANDLS_paper70_UKBPAPER32_NFLTOSLEEP, clear
+
+. keep if inlist(HNDwave,3,4) & sample_final==1
+(0 observations deleted)
+
+. 
+. * Safety: time coded 0 at wave 3, >0 at wave 4 (already in your script)
+. assert timew3w4==0 if HNDwave==3
+
+. 
+. *---------------------------*
+. * 1) Covariate macros       *
+. *    (all time-interacted)  *
+. *---------------------------*
+. 
+. * Model 1: demo/SES (all interacted with timew3w4)
+. local M1_TIME ///
+>     c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4
+
+. 
+. * Model 2: + education/cognition + lifestyle (all time-interacted)
+. local M2_TIME ///
+>     $M1_TIME ///
+>     i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+> 
+
+. * Model 3: + clinical/labs + BMI + IMR (all time-interacted)
+. local M3_TIME ///
+>     $M2_TIME ///
+>     c.w3BMI##c.timew3w4 ///
+>     c.w3VitDtotal25OHd3##c.timew3w4 ///
+>     c.w3FolateSI##c.timew3w4 ///
+>     c.w3B12SI##c.timew3w4 ///
+>     c.w3RDW##c.timew3w4 ///
+>     c.w3CES##c.timew3w4 ///
+>     i.w3CVhighChol##c.timew3w4 ///
+>     i.w3dxHTN##c.timew3w4 ///
+>     i.w3dxDiabetesbr##c.timew3w4 ///
+>     i.w3cvdbr##c.timew3w4 ///
+>     c.invmills##c.timew3w4 ///
+> 
+
+. *---------------------------*
+. * 2) Exposure specifications*
+. *    (always include time)  *
+. *---------------------------*
+. 
+. * Sleep -> NfL: exposure is zSleepLatency
+. global EXP_SLEEP_TIME  c.zSleepLatency##c.timew3w4
+
+. 
+. * NfL -> Sleep: exposure is zLnNFL
+. global EXP_NFL_TIME    c.zLnNFL##c.timew3w4
+
+. 
+. * GDF-15 term set (always time-interacted)
+. global GDF_TIME        c.zLnw1GDF15##c.timew3w4
+
+. 
+. * Effect-modification of exposure by GDF-15 INCLUDING slope modification
+. * (i.e., baseline interaction + interaction*TIME)
+. global INT_SLEEP_GDF_TIME  c.zSleepLatency#c.zLnw1GDF15##c.timew3w4
+
+. global INT_NFL_GDF_TIME    c.zLnNFL#c.zLnw1GDF15##c.timew3w4
+
+. 
+. *---------------------------*
+. * 3) Random effects         *
+. *---------------------------*
+. global RE_SPEC  || HNDID: c.timew3w4, covariance(unstructured)
+
+. global VCE_SPEC 
+
+. 
+. *========================================================================================
+. * (A) TABLE 4: zSleepLatency -> zLnNFL
+. *========================================================================================
+. 
+. *--- WITHOUT GDF-15 interaction (but still adjust for time + covariate*time) ---*
+. di as txt "TABLE 4 (Sleep -> NfL) : Models WITHOUT GDF-15 interaction"
+TABLE 4 (Sleep -> NfL) : Models WITHOUT GDF-15 interaction
+
+. 
+. * Model 1
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(id) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1251.5062  
+Iteration 1:  Log likelihood = -1226.7368  
+Iteration 2:  Log likelihood = -1226.7078  
+Iteration 3:  Log likelihood = -1226.7078  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    979
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(11)    = 380.60
+Log likelihood = -1226.7078                          Prob > chi2      = 0.0000
+
+----------------------------------------------------------------------------------------------
+                      zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------------+----------------------------------------------------------------
+             zw3SleepLatency |   .0513616   .0364243     1.41   0.159    -.0200287    .1227519
+                    timew3w4 |   .0434163   .0950405     0.46   0.648    -.1428596    .2296921
+                             |
+c.zw3SleepLatency#c.timew3w4 |   .0093832   .0150194     0.62   0.532    -.0200543    .0388207
+                             |
+                       w3Age |   .0511142   .0041423    12.34   0.000     .0429953     .059233
+                    timew3w4 |          0  (omitted)
+                             |
+          c.w3Age#c.timew3w4 |    .000978     .00172     0.57   0.570    -.0023932    .0043492
+                             |
+                         Sex |
+                        Men  |    .257977   .0732323     3.52   0.000     .1144443    .4015097
+                    timew3w4 |          0  (omitted)
+                             |
+              Sex#c.timew3w4 |
+                        Men  |  -.0127532   .0300443    -0.42   0.671    -.0716389    .0461325
+                             |
+                        Race |
+                      AfrAm  |   -.228039   .0724462    -3.15   0.002     -.370031    -.086047
+                    timew3w4 |          0  (omitted)
+                             |
+             Race#c.timew3w4 |
+                      AfrAm  |   .0044761   .0305312     0.15   0.883    -.0553639    .0643161
+                             |
+                     PovStat |
+                      Below  |   .1135574   .0836207     1.36   0.174    -.0503361     .277451
+                    timew3w4 |          0  (omitted)
+                             |
+          PovStat#c.timew3w4 |
+                      Below  |    -.01107   .0348918    -0.32   0.751    -.0794567    .0573168
+                             |
+                       _cons |   -2.83426   .2275383   -12.46   0.000    -3.280227   -2.388293
+----------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Identity              |
+         var(timew3w4 _cons) |   .0044773   .0045706      .0006054    .0331101
+-----------------------------+------------------------------------------------
+               var(Residual) |   .6860119   .0440397      .6049052    .7779936
+------------------------------------------------------------------------------
+LR test vs. linear model: chibar2(01) = 1.07          Prob >= chibar2 = 0.1500
+
+.  
+. est store T4_M1_noGDF
+
+. 
+. * Model 2
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1130.8331  (not concave)
+Iteration 1:  Log likelihood = -1119.5786  (not concave)
+Iteration 2:  Log likelihood = -1116.7628  
+Iteration 3:  Log likelihood =  -1115.331  
+Iteration 4:  Log likelihood = -1115.2598  
+Iteration 5:  Log likelihood = -1115.2573  
+Iteration 6:  Log likelihood = -1115.2572  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    979
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(23)    = 345.33
+Log likelihood = -1115.2572                          Prob > chi2      = 0.0000
+
+----------------------------------------------------------------------------------------------
+                      zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------------+----------------------------------------------------------------
+             zw3SleepLatency |   .0596548   .0384678     1.55   0.121    -.0157406    .1350502
+                    timew3w4 |  -.0382805   .1034673    -0.37   0.711    -.2410728    .1645118
+                             |
+c.zw3SleepLatency#c.timew3w4 |   .0018503   .0097691     0.19   0.850    -.0172967    .0209973
+                             |
+                       w3Age |   .0508277   .0043793    11.61   0.000     .0422445    .0594109
+                    timew3w4 |          0  (omitted)
+                             |
+          c.w3Age#c.timew3w4 |   .0013951   .0011297     1.23   0.217    -.0008191    .0036093
+                             |
+                         Sex |
+                        Men  |   .2621235   .0777972     3.37   0.001     .1096438    .4146031
+                    timew3w4 |          0  (omitted)
+                             |
+              Sex#c.timew3w4 |
+                        Men  |  -.0234369   .0198055    -1.18   0.237     -.062255    .0153811
+                             |
+                        Race |
+                      AfrAm  |  -.2363925   .0790968    -2.99   0.003    -.3914193   -.0813656
+                    timew3w4 |          0  (omitted)
+                             |
+             Race#c.timew3w4 |
+                      AfrAm  |  -.0098329   .0207248    -0.47   0.635    -.0504528     .030787
+                             |
+                     PovStat |
+                      Below  |   .1045248   .0899758     1.16   0.245    -.0718246    .2808741
+                    timew3w4 |          0  (omitted)
+                             |
+          PovStat#c.timew3w4 |
+                      Below  |  -.0069964   .0232826    -0.30   0.764    -.0526294    .0386366
+                             |
+                     w1edubr |
+                          2  |   .0289268   .1635666     0.18   0.860    -.2916579    .3495115
+                          3  |   -.011221   .1753893    -0.06   0.949    -.3549778    .3325358
+                             |
+                    timew3w4 |          0  (omitted)
+                             |
+          w1edubr#c.timew3w4 |
+                          2  |   .0724434    .043984     1.65   0.100    -.0137636    .1586504
+                          3  |   .0924132   .0469144     1.97   0.049     .0004627    .1843637
+                             |
+                 w1WRATtotal |  -.0013672   .0059973    -0.23   0.820    -.0131218    .0103873
+                    timew3w4 |          0  (omitted)
+                             |
+    c.w1WRATtotal#c.timew3w4 |  -.0007891   .0015819    -0.50   0.618    -.0038896    .0023115
+                             |
+               1.w3currsmoke |  -.0235461   .0845762    -0.28   0.781    -.1893124    .1422201
+                    timew3w4 |          0  (omitted)
+                             |
+      w3currsmoke#c.timew3w4 |
+                          1  |    .021603   .0220639     0.98   0.328    -.0216414    .0648475
+                             |
+               1.w3currdrugs |  -.0023037   .1221271    -0.02   0.985    -.2416683     .237061
+                    timew3w4 |          0  (omitted)
+                             |
+      w3currdrugs#c.timew3w4 |
+                          1  |   .1063224   .0330283     3.22   0.001      .041588    .1710567
+                             |
+                       w3HEI |   .0020497   .0035413     0.58   0.563    -.0048912    .0089906
+                    timew3w4 |          0  (omitted)
+                             |
+          c.w3HEI#c.timew3w4 |   .0003668   .0008923     0.41   0.681    -.0013821    .0021157
+                             |
+                       _cons |  -2.863027   .3962909    -7.22   0.000    -3.639743   -2.086311
+----------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   4.81e-06          .             .           .
+                  var(_cons) |   .4267063          .             .           .
+         cov(timew3w4,_cons) |   -.001432          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2868828          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 208.76                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+.         
+. est store T4_M2_noGDF
+
+. 
+. * Model 3
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+>     c.w3BMI##c.timew3w4 ///
+>     c.w3VitDtotal25OHd3##c.timew3w4 ///
+>     c.w3FolateSI##c.timew3w4 ///
+>     c.w3B12SI##c.timew3w4 ///
+>     c.w3RDW##c.timew3w4 ///
+>     i.w3CVhighChol##c.timew3w4 ///
+>     i.w3dxHTN##c.timew3w4 ///
+>     i.w3dxDiabetesbr##c.timew3w4 ///
+>     i.w3cvdbr##c.timew3w4 ///
+>     c.invmills##c.timew3w4 ///
+>         || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1105.5363  (not concave)
+Iteration 1:  Log likelihood = -1092.7612  (not concave)
+Iteration 2:  Log likelihood = -1089.9657  
+Iteration 3:  Log likelihood = -1088.9517  
+Iteration 4:  Log likelihood = -1088.7914  
+Iteration 5:  Log likelihood = -1088.7892  
+Iteration 6:  Log likelihood = -1088.7892  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    979
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(43)    = 419.67
+Log likelihood = -1088.7892                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------------------------
+                        zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+               zw3SleepLatency |   .0351332   .0391836     0.90   0.370    -.0416652    .1119316
+                      timew3w4 |   .0011393   .1473219     0.01   0.994    -.2876063    .2898848
+                               |
+  c.zw3SleepLatency#c.timew3w4 |   .0014639   .0099719     0.15   0.883    -.0180806    .0210084
+                               |
+                         w3Age |   .0497065   .0046601    10.67   0.000     .0405728    .0588402
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3Age#c.timew3w4 |   .0002868   .0012056     0.24   0.812    -.0020761    .0026496
+                               |
+                           Sex |
+                          Men  |   .2205555   .0788058     2.80   0.005      .066099    .3750119
+                      timew3w4 |          0  (omitted)
+                               |
+                Sex#c.timew3w4 |
+                          Men  |  -.0196064   .0203238    -0.96   0.335    -.0594403    .0202274
+                               |
+                          Race |
+                        AfrAm  |  -.2785672    .083955    -3.32   0.001    -.4431161   -.1140184
+                      timew3w4 |          0  (omitted)
+                               |
+               Race#c.timew3w4 |
+                        AfrAm  |  -.0103501   .0222459    -0.47   0.642    -.0539513    .0332512
+                               |
+                       PovStat |
+                        Below  |   .0744413   .0879135     0.85   0.397    -.0978659    .2467485
+                      timew3w4 |          0  (omitted)
+                               |
+            PovStat#c.timew3w4 |
+                        Below  |   .0010226   .0230638     0.04   0.965    -.0441817    .0462268
+                               |
+                       w1edubr |
+                            2  |  -.0487689   .1608787    -0.30   0.762    -.3640854    .2665476
+                            3  |  -.0770104   .1722355    -0.45   0.655    -.4145858     .260565
+                               |
+                      timew3w4 |          0  (omitted)
+                               |
+            w1edubr#c.timew3w4 |
+                            2  |   .0842678   .0437859     1.92   0.054     -.001551    .1700867
+                            3  |   .0993391   .0468655     2.12   0.034     .0074844    .1911939
+                               |
+                   w1WRATtotal |  -.0006962   .0058812    -0.12   0.906    -.0122232    .0108308
+                      timew3w4 |          0  (omitted)
+                               |
+      c.w1WRATtotal#c.timew3w4 |  -.0008993   .0015694    -0.57   0.567    -.0039753    .0021767
+                               |
+                 1.w3currsmoke |  -.0807547   .0852863    -0.95   0.344    -.2479129    .0864035
+                      timew3w4 |          0  (omitted)
+                               |
+        w3currsmoke#c.timew3w4 |
+                            1  |   .0333353   .0225634     1.48   0.140    -.0108881    .0775588
+                               |
+                 1.w3currdrugs |  -.0257415   .1196838    -0.22   0.830    -.2603174    .2088344
+                      timew3w4 |          0  (omitted)
+                               |
+        w3currdrugs#c.timew3w4 |
+                            1  |   .1037896   .0327251     3.17   0.002     .0396496    .1679296
+                               |
+                         w3HEI |   .0017114   .0035372     0.48   0.629    -.0052214    .0086442
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3HEI#c.timew3w4 |   .0002901   .0008857     0.33   0.743    -.0014459    .0020261
+                               |
+                         w3BMI |  -.0242093   .0058245    -4.16   0.000     -.035625   -.0127936
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3BMI#c.timew3w4 |   .0019806   .0015234     1.30   0.194    -.0010052    .0049664
+                               |
+             w3VitDtotal25OHd3 |  -.0027406   .0041294    -0.66   0.507     -.010834    .0053528
+                      timew3w4 |          0  (omitted)
+                               |
+c.w3VitDtotal25OHd3#c.timew3w4 |    .001247   .0011425     1.09   0.275    -.0009922    .0034862
+                               |
+                    w3FolateSI |  -.0015478   .0028136    -0.55   0.582    -.0070623    .0039667
+                      timew3w4 |          0  (omitted)
+                               |
+       c.w3FolateSI#c.timew3w4 |  -.0007407   .0007389    -1.00   0.316    -.0021889    .0007076
+                               |
+                       w3B12SI |   .0001689   .0002026     0.83   0.404    -.0002281    .0005659
+                      timew3w4 |          0  (omitted)
+                               |
+          c.w3B12SI#c.timew3w4 |   .0000261   .0000515     0.51   0.612    -.0000747     .000127
+                               |
+                         w3RDW |   .0198823   .0239471     0.83   0.406    -.0270532    .0668177
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3RDW#c.timew3w4 |   -.006136   .0057522    -1.07   0.286      -.01741    .0051381
+                               |
+                  w3CVhighChol |
+                          Yes  |   .0183977   .0863615     0.21   0.831    -.1508676    .1876631
+                      timew3w4 |          0  (omitted)
+                               |
+       w3CVhighChol#c.timew3w4 |
+                          Yes  |   .0069343   .0219109     0.32   0.752    -.0360102    .0498788
+                               |
+                       w3dxHTN |
+                          Yes  |   .1445462   .0824489     1.75   0.080    -.0170507    .3061431
+                      timew3w4 |          0  (omitted)
+                               |
+            w3dxHTN#c.timew3w4 |
+                          Yes  |   .0332849   .0210727     1.58   0.114    -.0080169    .0745867
+                               |
+              1.w3dxDiabetesbr |   -.211849    .094844    -2.23   0.026    -.3977398   -.0259583
+                      timew3w4 |          0  (omitted)
+                               |
+     w3dxDiabetesbr#c.timew3w4 |
+                            1  |    .010275   .0247307     0.42   0.678    -.0381962    .0587463
+                               |
+                     1.w3cvdbr |   .0755586   .1065042     0.71   0.478    -.1331858     .284303
+                      timew3w4 |          0  (omitted)
+                               |
+            w3cvdbr#c.timew3w4 |
+                            1  |   .0178642   .0274135     0.65   0.515    -.0358652    .0715937
+                               |
+                      invmills |  -.0307974   .0113371    -2.72   0.007    -.0530177   -.0085772
+                      timew3w4 |          0  (omitted)
+                               |
+         c.invmills#c.timew3w4 |   .0119412   .0032183     3.71   0.000     .0056334    .0182491
+                               |
+                         _cons |  -2.214038   .5754589    -3.85   0.000    -3.341916   -1.086159
+------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   2.11e-06          .             .           .
+                  var(_cons) |   .3974905          .             .           .
+         cov(timew3w4,_cons) |  -.0009164          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2739747          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 203.56                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. est store T4_M3_noGDF
+
+. 
+. 
+. *--- WITH GDF-15 interaction (main GDF + GDF*time + exposure#GDF + exposure#GDF*time) ---*
+. di as txt "TABLE 4 (Sleep -> NfL) : Models WITH GDF-15 interaction"
+TABLE 4 (Sleep -> NfL) : Models WITH GDF-15 interaction
+
+. 
+. * Model 1
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -358.79982  (not concave)
+Iteration 1:  Log likelihood = -357.02742  
+Iteration 2:  Log likelihood = -356.87108  
+Iteration 3:  Log likelihood = -354.67854  
+Iteration 4:  Log likelihood = -354.66686  
+Iteration 5:  Log likelihood = -354.66535  
+Iteration 6:  Log likelihood = -354.66527  
+Iteration 7:  Log likelihood = -354.66527  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    342
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(15)    = 112.13
+Log likelihood = -354.66527                          Prob > chi2      = 0.0000
+
+-----------------------------------------------------------------------------------------------------------
+                                   zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------------------------------+----------------------------------------------------------------
+                          zw3SleepLatency |   .0579134   .0557313     1.04   0.299    -.0513179    .1671447
+                                 timew3w4 |  -.0095064    .110923    -0.09   0.932    -.2269114    .2078986
+                                          |
+             c.zw3SleepLatency#c.timew3w4 |   .0051374   .0146248     0.35   0.725    -.0235268    .0338015
+                                          |
+                               zLnw1GDF15 |   .1093241   .0653052     1.67   0.094    -.0186719      .23732
+                                          |
+           c.zw3SleepLatency#c.zLnw1GDF15 |     .13891   .0548535     2.53   0.011     .0313991    .2464208
+                                          |
+                  c.timew3w4#c.zLnw1GDF15 |   .0108741   .0169969     0.64   0.522    -.0224392    .0441873
+                                          |
+c.zw3SleepLatency#c.timew3w4#c.zLnw1GDF15 |  -.0209461   .0140788    -1.49   0.137    -.0485401    .0066478
+                                          |
+                                    w3Age |   .0378641    .007758     4.88   0.000     .0226586    .0530696
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3Age#c.timew3w4 |    .002207   .0020139     1.10   0.273    -.0017402    .0061542
+                                          |
+                                      Sex |
+                                     Men  |   .2445189   .1181008     2.07   0.038     .0130456    .4759922
+                                 timew3w4 |          0  (omitted)
+                                          |
+                           Sex#c.timew3w4 |
+                                     Men  |  -.0369307   .0316188    -1.17   0.243    -.0989024    .0250411
+                                          |
+                                     Race |
+                                   AfrAm  |  -.1231298   .1173776    -1.05   0.294    -.3531856     .106926
+                                 timew3w4 |          0  (omitted)
+                                          |
+                          Race#c.timew3w4 |
+                                   AfrAm  |   .0097207   .0310975     0.31   0.755    -.0512293    .0706707
+                                          |
+                                  PovStat |
+                                   Below  |   .1907014   .1361766     1.40   0.161    -.0761999    .4576027
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       PovStat#c.timew3w4 |
+                                   Below  |  -.0269987   .0364023    -0.74   0.458    -.0983459    .0443484
+                                          |
+                                    _cons |  -2.273728   .4205706    -5.41   0.000    -3.098032   -1.449425
+-----------------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0001029          .             .           .
+                  var(_cons) |   .3514788          .             .           .
+         cov(timew3w4,_cons) |  -.0060149          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2388619          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 66.72                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store T4_M1_GDF
+
+. 
+. * Model 2
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -354.98331  (not concave)
+Iteration 1:  Log likelihood = -353.84145  (not concave)
+Iteration 2:  Log likelihood =  -352.8229  
+Iteration 3:  Log likelihood = -351.81158  
+Iteration 4:  Log likelihood = -351.71117  
+Iteration 5:  Log likelihood = -351.71091  
+Iteration 6:  Log likelihood = -351.71091  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    342
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(27)    = 120.05
+Log likelihood = -351.71091                          Prob > chi2      = 0.0000
+
+-----------------------------------------------------------------------------------------------------------
+                                   zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------------------------------+----------------------------------------------------------------
+                          zw3SleepLatency |   .0605988   .0568129     1.07   0.286    -.0507524      .17195
+                                 timew3w4 |  -.0432026   .1761739    -0.25   0.806     -.388497    .3020918
+                                          |
+             c.zw3SleepLatency#c.timew3w4 |    .003007   .0148454     0.20   0.839    -.0260894    .0321035
+                                          |
+                               zLnw1GDF15 |   .1289085   .0687068     1.88   0.061    -.0057544    .2635714
+                                          |
+           c.zw3SleepLatency#c.zLnw1GDF15 |   .1367574   .0554377     2.47   0.014     .0281014    .2454134
+                                          |
+                  c.timew3w4#c.zLnw1GDF15 |   .0082675   .0185815     0.44   0.656    -.0281516    .0446865
+                                          |
+c.zw3SleepLatency#c.timew3w4#c.zLnw1GDF15 |  -.0213609   .0143514    -1.49   0.137    -.0494891    .0067673
+                                          |
+                                    w3Age |   .0375196   .0079035     4.75   0.000     .0220291    .0530102
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3Age#c.timew3w4 |   .0024771   .0020779     1.19   0.233    -.0015956    .0065497
+                                          |
+                                      Sex |
+                                     Men  |   .2651682   .1232653     2.15   0.031     .0235727    .5067637
+                                 timew3w4 |          0  (omitted)
+                                          |
+                           Sex#c.timew3w4 |
+                                     Men  |  -.0431433   .0329568    -1.31   0.191    -.1077374    .0214507
+                                          |
+                                     Race |
+                                   AfrAm  |  -.1379555   .1278825    -1.08   0.281    -.3886007    .1126896
+                                 timew3w4 |          0  (omitted)
+                                          |
+                          Race#c.timew3w4 |
+                                   AfrAm  |    .003826   .0339726     0.11   0.910    -.0627589     .070411
+                                          |
+                                  PovStat |
+                                   Below  |   .2370319   .1417652     1.67   0.095    -.0408228    .5148865
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       PovStat#c.timew3w4 |
+                                   Below  |  -.0294804   .0379399    -0.78   0.437    -.1038412    .0448804
+                                          |
+                                  w1edubr |
+                                       2  |   -.068635   .2630929    -0.26   0.794    -.5842876    .4470176
+                                       3  |   .0564864   .2824746     0.20   0.842    -.4971538    .6101265
+                                          |
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       w1edubr#c.timew3w4 |
+                                       2  |   .0297511   .0772441     0.39   0.700    -.1216446    .1811468
+                                       3  |   .0305925   .0816524     0.37   0.708    -.1294433    .1906283
+                                          |
+                              w1WRATtotal |   .0018523   .0090164     0.21   0.837    -.0158195    .0195242
+                                 timew3w4 |          0  (omitted)
+                                          |
+                 c.w1WRATtotal#c.timew3w4 |  -.0011369   .0024448    -0.47   0.642    -.0059286    .0036547
+                                          |
+                            1.w3currsmoke |  -.0857721   .1358072    -0.63   0.528    -.3519492    .1804051
+                                 timew3w4 |          0  (omitted)
+                                          |
+                   w3currsmoke#c.timew3w4 |
+                                       1  |   .0289441   .0378105     0.77   0.444    -.0451631    .1030513
+                                          |
+                            1.w3currdrugs |   .1130591   .1886561     0.60   0.549       -.2567    .4828183
+                                 timew3w4 |          0  (omitted)
+                                          |
+                   w3currdrugs#c.timew3w4 |
+                                       1  |   .0600109   .0565434     1.06   0.289     -.050812    .1708338
+                                          |
+                                    w3HEI |   .0018271   .0056432     0.32   0.746    -.0092335    .0128877
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3HEI#c.timew3w4 |   .0007088    .001618     0.44   0.661    -.0024623    .0038799
+                                          |
+                                    _cons |   -2.39583   .6613178    -3.62   0.000    -3.691989   -1.099671
+-----------------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0018544   .0075451      6.38e-07    5.388478
+                  var(_cons) |   .3573395   .0793722       .231213    .5522679
+         cov(timew3w4,_cons) |  -.0106891   .0195024     -.0489131     .027535
+-----------------------------+------------------------------------------------
+               var(Residual) |   .2263072   .0484508      .1487517    .3442983
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 65.60                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store T4_M2_GDF
+
+. 
+. * Model 3
+. mixed zLnNFL c.zw3SleepLatency##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+>         c.w3BMI##c.timew3w4 ///
+>     c.w3VitDtotal25OHd3##c.timew3w4 ///
+>     c.w3FolateSI##c.timew3w4 ///
+>     c.w3B12SI##c.timew3w4 ///
+>     c.w3RDW##c.timew3w4 ///
+>     i.w3CVhighChol##c.timew3w4 ///
+>     i.w3dxHTN##c.timew3w4 ///
+>     i.w3dxDiabetesbr##c.timew3w4 ///
+>     i.w3cvdbr##c.timew3w4 ///
+>     c.invmills##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured)
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -326.24453  (not concave)
+Iteration 1:  Log likelihood = -323.66045  (not concave)
+Iteration 2:  Log likelihood = -321.62587  
+Iteration 3:  Log likelihood = -321.30373  
+Iteration 4:  Log likelihood = -321.29825  
+Iteration 5:  Log likelihood = -321.29824  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    342
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(47)    = 209.81
+Log likelihood = -321.29824                          Prob > chi2      = 0.0000
+
+-----------------------------------------------------------------------------------------------------------
+                                   zLnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------------------------------+----------------------------------------------------------------
+                          zw3SleepLatency |    .064531   .0560907     1.15   0.250    -.0454047    .1744667
+                                 timew3w4 |  -.0889529   .2323191    -0.38   0.702    -.5442901    .3663842
+                                          |
+             c.zw3SleepLatency#c.timew3w4 |  -.0079785   .0141745    -0.56   0.574    -.0357601    .0198031
+                                          |
+                               zLnw1GDF15 |   .0746943   .0670627     1.11   0.265    -.0567461    .2061347
+                                          |
+           c.zw3SleepLatency#c.zLnw1GDF15 |   .0795047   .0557291     1.43   0.154    -.0297223    .1887318
+                                          |
+                  c.timew3w4#c.zLnw1GDF15 |     .01447   .0179146     0.81   0.419    -.0206419    .0495819
+                                          |
+c.zw3SleepLatency#c.timew3w4#c.zLnw1GDF15 |  -.0053193   .0138726    -0.38   0.701     -.032509    .0218704
+                                          |
+                                    w3Age |   .0335993   .0082829     4.06   0.000     .0173651    .0498335
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3Age#c.timew3w4 |   .0003239   .0021466     0.15   0.880    -.0038834    .0045311
+                                          |
+                                      Sex |
+                                     Men  |   .0900915    .124801     0.72   0.470    -.1545139     .334697
+                                 timew3w4 |          0  (omitted)
+                                          |
+                           Sex#c.timew3w4 |
+                                     Men  |  -.0081339   .0318958    -0.26   0.799    -.0706486    .0543807
+                                          |
+                                     Race |
+                                   AfrAm  |  -.1427155   .1360979    -1.05   0.294    -.4094624    .1240315
+                                 timew3w4 |          0  (omitted)
+                                          |
+                          Race#c.timew3w4 |
+                                   AfrAm  |  -.0246049   .0362187    -0.68   0.497    -.0955923    .0463825
+                                          |
+                                  PovStat |
+                                   Below  |   .1959229   .1333972     1.47   0.142    -.0655308    .4573767
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       PovStat#c.timew3w4 |
+                                   Below  |  -.0068529   .0343129    -0.20   0.842    -.0741049     .060399
+                                          |
+                                  w1edubr |
+                                       2  |  -.2399822   .2651715    -0.91   0.365    -.7597087    .2797443
+                                       3  |  -.1203934   .2793124    -0.43   0.666    -.6678356    .4270488
+                                          |
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       w1edubr#c.timew3w4 |
+                                       2  |   .1144059   .0769533     1.49   0.137    -.0364198    .2652315
+                                       3  |   .1133978   .0805347     1.41   0.159    -.0444473    .2712429
+                                          |
+                              w1WRATtotal |   .0111221   .0088864     1.25   0.211     -.006295    .0285392
+                                 timew3w4 |          0  (omitted)
+                                          |
+                 c.w1WRATtotal#c.timew3w4 |  -.0027571   .0023543    -1.17   0.242    -.0073715    .0018573
+                                          |
+                            1.w3currsmoke |  -.1519768   .1321835    -1.15   0.250    -.4110516     .107098
+                                 timew3w4 |          0  (omitted)
+                                          |
+                   w3currsmoke#c.timew3w4 |
+                                       1  |   .0566952   .0356312     1.59   0.112    -.0131407    .1265311
+                                          |
+                            1.w3currdrugs |   .1889672   .1790426     1.06   0.291    -.1619498    .5398843
+                                 timew3w4 |          0  (omitted)
+                                          |
+                   w3currdrugs#c.timew3w4 |
+                                       1  |   .0318912   .0516307     0.62   0.537    -.0693031    .1330855
+                                          |
+                                    w3HEI |  -.0019515   .0055551    -0.35   0.725    -.0128392    .0089363
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3HEI#c.timew3w4 |   .0000701   .0014843     0.05   0.962    -.0028392    .0029793
+                                          |
+                                    w3BMI |  -.0314252   .0087712    -3.58   0.000    -.0486165   -.0142339
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3BMI#c.timew3w4 |   .0026478   .0023046     1.15   0.251    -.0018691    .0071647
+                                          |
+                        w3VitDtotal25OHd3 |  -.0033109    .006339    -0.52   0.601    -.0157352    .0091134
+                                 timew3w4 |          0  (omitted)
+                                          |
+           c.w3VitDtotal25OHd3#c.timew3w4 |  -.0021885   .0017332    -1.26   0.207    -.0055856    .0012085
+                                          |
+                               w3FolateSI |  -.0054397   .0044632    -1.22   0.223    -.0141874    .0033079
+                                 timew3w4 |          0  (omitted)
+                                          |
+                  c.w3FolateSI#c.timew3w4 |  -.0000315   .0011969    -0.03   0.979    -.0023773    .0023143
+                                          |
+                                  w3B12SI |   .0004118   .0002852     1.44   0.149    -.0001472    .0009707
+                                 timew3w4 |          0  (omitted)
+                                          |
+                     c.w3B12SI#c.timew3w4 |    .000154   .0000713     2.16   0.031     .0000143    .0002937
+                                          |
+                                    w3RDW |  -.0429333    .036047    -1.19   0.234    -.1135842    .0277177
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       c.w3RDW#c.timew3w4 |   .0008325   .0084124     0.10   0.921    -.0156556    .0173205
+                                          |
+                             w3CVhighChol |
+                                     Yes  |    .070586   .1329075     0.53   0.595     -.189908      .33108
+                                 timew3w4 |          0  (omitted)
+                                          |
+                  w3CVhighChol#c.timew3w4 |
+                                     Yes  |   .0107811   .0334781     0.32   0.747    -.0548348     .076397
+                                          |
+                                  w3dxHTN |
+                                     Yes  |   .0844405   .1273864     0.66   0.507    -.1652322    .3341132
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       w3dxHTN#c.timew3w4 |
+                                     Yes  |   .0818829   .0343165     2.39   0.017     .0146238    .1491421
+                                          |
+                         1.w3dxDiabetesbr |  -.2222463    .138222    -1.61   0.108    -.4931564    .0486637
+                                 timew3w4 |          0  (omitted)
+                                          |
+                w3dxDiabetesbr#c.timew3w4 |
+                                       1  |   .0118974   .0343487     0.35   0.729    -.0554248    .0792196
+                                          |
+                                1.w3cvdbr |  -.0143074    .168133    -0.09   0.932     -.343842    .3152271
+                                 timew3w4 |          0  (omitted)
+                                          |
+                       w3cvdbr#c.timew3w4 |
+                                       1  |   .0431979   .0403868     1.07   0.285    -.0359589    .1223546
+                                          |
+                                 invmills |  -.0347331    .010946    -3.17   0.002    -.0561868   -.0132794
+                                 timew3w4 |          0  (omitted)
+                                          |
+                    c.invmills#c.timew3w4 |   .0142499   .0030611     4.66   0.000     .0082503    .0202495
+                                          |
+                                    _cons |  -.4584592   .9265514    -0.49   0.621    -2.274467    1.357548
+-----------------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0002335          .             .           .
+                  var(_cons) |   .3123205          .             .           .
+         cov(timew3w4,_cons) |  -.0085392          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .1913771          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 71.24                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store T4_M3_GDF
+
+. 
+. *========================================================================================
+. * (B) TABLE S4:  zLnNFLz -> SleepLatency 
+. *========================================================================================
+. 
+. *--- WITHOUT GDF-15 interaction (but still adjust for time + covariate*time) ---*
+. di as txt "TABLE S4 (zLnNFLz -> SleepLatency) : Models WITHOUT GDF-15 interaction"
+TABLE S4 (zLnNFLz -> SleepLatency) : Models WITHOUT GDF-15 interaction
+
+. 
+. 
+. capture drop zLnw3NFL
+
+. egen zLnw3NFL=std(Lnw3NFL) if sample_final==1
+
+. 
+. 
+. * Model 1
+. mixed  c.zSleepLatency c.zLnw3NFL##c.timew3w4 /// 
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1314.7257  (not concave)
+Iteration 1:  Log likelihood = -1300.6633  (not concave)
+Iteration 2:  Log likelihood = -1297.6104  
+Iteration 3:  Log likelihood = -1294.1504  
+Iteration 4:  Log likelihood = -1294.0391  
+Iteration 5:  Log likelihood = -1294.0383  
+Iteration 6:  Log likelihood = -1294.0383  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    971
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(11)    =  37.57
+Log likelihood = -1294.0383                          Prob > chi2      = 0.0001
+
+---------------------------------------------------------------------------------------
+        zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+             zLnw3NFL |   .0836711   .0460418     1.82   0.069    -.0065693    .1739114
+             timew3w4 |  -.1030246   .0956215    -1.08   0.281    -.2904393    .0843901
+                      |
+c.zLnw3NFL#c.timew3w4 |  -.0361659   .0169528    -2.13   0.033    -.0693927    -.002939
+                      |
+                w3Age |   .0008439   .0051821     0.16   0.871    -.0093128    .0110006
+             timew3w4 |          0  (omitted)
+                      |
+   c.w3Age#c.timew3w4 |   .0009066   .0017509     0.52   0.605     -.002525    .0043383
+                      |
+                  Sex |
+                 Men  |  -.1650245   .0820262    -2.01   0.044     -.325793   -.0042561
+             timew3w4 |          0  (omitted)
+                      |
+       Sex#c.timew3w4 |
+                 Men  |   .0044224    .026717     0.17   0.869    -.0479419    .0567867
+                      |
+                 Race |
+               AfrAm  |  -.0789897   .0809763    -0.98   0.329    -.2377003    .0797209
+             timew3w4 |          0  (omitted)
+                      |
+      Race#c.timew3w4 |
+               AfrAm  |   .0040826   .0272459     0.15   0.881    -.0493184    .0574837
+                      |
+              PovStat |
+               Below  |   .1983701   .0926759     2.14   0.032     .0167287    .3800114
+             timew3w4 |          0  (omitted)
+                      |
+   PovStat#c.timew3w4 |
+               Below  |  -.0383964   .0312313    -1.23   0.219    -.0996087    .0228158
+                      |
+                _cons |   .1202115   .2816612     0.43   0.670    -.4318343    .6722573
+---------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0045291          .             .           .
+                  var(_cons) |   .3275502          .             .           .
+         cov(timew3w4,_cons) |   .0385165          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .4865636          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 135.30                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+.  
+. est store TS4_M1_noGDF
+
+. 
+. * Model 2
+. mixed  zSleepLatency  c.zLnw3NFL##c.timew3w4 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1302.1093  (not concave)
+Iteration 1:  Log likelihood = -1287.4065  (not concave)
+Iteration 2:  Log likelihood =  -1284.457  
+Iteration 3:  Log likelihood = -1280.8206  
+Iteration 4:  Log likelihood = -1280.6899  
+Iteration 5:  Log likelihood = -1280.6892  
+Iteration 6:  Log likelihood = -1280.6892  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    971
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(23)    =  65.77
+Log likelihood = -1280.6892                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------------------
+           zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------------------+----------------------------------------------------------------
+                zLnw3NFL |   .0810894   .0454903     1.78   0.075      -.00807    .1702487
+                timew3w4 |  -.0818164   .1488611    -0.55   0.583    -.3735788    .2099459
+                         |
+   c.zLnw3NFL#c.timew3w4 |  -.0366356   .0168282    -2.18   0.029    -.0696182   -.0036529
+                         |
+                   w3Age |   .0011101   .0051658     0.21   0.830    -.0090147    .0112348
+                timew3w4 |          0  (omitted)
+                         |
+      c.w3Age#c.timew3w4 |    .001188   .0017626     0.67   0.500    -.0022667    .0046426
+                         |
+                     Sex |
+                    Men  |   -.203201    .082223    -2.47   0.013    -.3643551   -.0420468
+                timew3w4 |          0  (omitted)
+                         |
+          Sex#c.timew3w4 |
+                    Men  |  -.0031339   .0269615    -0.12   0.907    -.0559775    .0497096
+                         |
+                    Race |
+                  AfrAm  |  -.1071062   .0838113    -1.28   0.201    -.2713734     .057161
+                timew3w4 |          0  (omitted)
+                         |
+         Race#c.timew3w4 |
+                  AfrAm  |   .0236391   .0284264     0.83   0.406    -.0320756    .0793537
+                         |
+                 PovStat |
+                  Below  |    .140726   .0945332     1.49   0.137    -.0445556    .3260077
+                timew3w4 |          0  (omitted)
+                         |
+      PovStat#c.timew3w4 |
+                  Below  |  -.0544768   .0320613    -1.70   0.089    -.1173158    .0083622
+                         |
+                 w1edubr |
+                      2  |  -.1275036   .1717315    -0.74   0.458    -.4640911    .2090838
+                      3  |  -.2317073   .1839355    -1.26   0.208    -.5922143    .1287998
+                         |
+                timew3w4 |          0  (omitted)
+                         |
+      w1edubr#c.timew3w4 |
+                      2  |  -.0733879   .0591079    -1.24   0.214    -.1892372    .0424615
+                      3  |  -.1265396   .0630968    -2.01   0.045     -.250207   -.0028723
+                         |
+             w1WRATtotal |  -.0116479   .0062768    -1.86   0.063    -.0239501    .0006544
+                timew3w4 |          0  (omitted)
+                         |
+c.w1WRATtotal#c.timew3w4 |    .001973   .0021427     0.92   0.357    -.0022265    .0061726
+                         |
+           1.w3currsmoke |   .1012624   .0888146     1.14   0.254    -.0728111    .2753359
+                timew3w4 |          0  (omitted)
+                         |
+  w3currsmoke#c.timew3w4 |
+                      1  |  -.0313645   .0301325    -1.04   0.298    -.0904232    .0276942
+                         |
+           1.w3currdrugs |   .1550298   .1281136     1.21   0.226    -.0960682    .4061279
+                timew3w4 |          0  (omitted)
+                         |
+  w3currdrugs#c.timew3w4 |
+                      1  |   .0525151   .0453567     1.16   0.247    -.0363823    .1414125
+                         |
+                   w3HEI |   .0018928   .0037228     0.51   0.611    -.0054037    .0091893
+                timew3w4 |          0  (omitted)
+                         |
+      c.w3HEI#c.timew3w4 |  -.0006344   .0012142    -0.52   0.601    -.0030142    .0017454
+                         |
+                   _cons |   .6688362   .4351824     1.54   0.124    -.1841056    1.521778
+------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0039206          .             .           .
+                  var(_cons) |   .3118488          .             .           .
+         cov(timew3w4,_cons) |   .0349664          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .4825421          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 125.85                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+.         
+. est store TS4_M2_noGDF
+
+. 
+. * Model 3
+. mixed zSleepLatency   c.zLnw3NFL##c.timew3w4 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+>     c.w3BMI##c.timew3w4 ///
+>     c.w3VitDtotal25OHd3##c.timew3w4 ///
+>     c.w3FolateSI##c.timew3w4 ///
+>     c.w3B12SI##c.timew3w4 ///
+>     c.w3RDW##c.timew3w4 ///
+>     i.w3CVhighChol##c.timew3w4 ///
+>     i.w3dxHTN##c.timew3w4 ///
+>     i.w3dxDiabetesbr##c.timew3w4 ///
+>     i.w3cvdbr##c.timew3w4 ///
+>     c.invmills##c.timew3w4 ///
+>         || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -1275.6451  (not concave)
+Iteration 1:  Log likelihood = -1259.0705  (not concave)
+Iteration 2:  Log likelihood = -1257.8224  
+Iteration 3:  Log likelihood = -1252.3833  
+Iteration 4:  Log likelihood = -1252.0296  
+Iteration 5:  Log likelihood = -1252.0292  
+Iteration 6:  Log likelihood = -1252.0291  
+Iteration 7:  Log likelihood = -1252.0291  
+Iteration 8:  Log likelihood = -1252.0291  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    971
+Group variable: HNDID                                Number of groups =    497
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(43)    = 129.57
+Log likelihood = -1252.0291                          Prob > chi2      = 0.0000
+
+------------------------------------------------------------------------------------------------
+                 zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+                      zLnw3NFL |   .0551448   .0453337     1.22   0.224    -.0337076    .1439972
+                      timew3w4 |   -.179934   .2068942    -0.87   0.384    -.5854392    .2255711
+                               |
+         c.zLnw3NFL#c.timew3w4 |  -.0395703   .0170708    -2.32   0.020    -.0730285   -.0061121
+                               |
+                         w3Age |  -.0023553   .0053458    -0.44   0.660    -.0128329    .0081223
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3Age#c.timew3w4 |   .0009705   .0019698     0.49   0.622    -.0028903    .0048313
+                               |
+                           Sex |
+                          Men  |  -.2471026   .0818719    -3.02   0.003    -.4075687   -.0866366
+                      timew3w4 |          0  (omitted)
+                               |
+                Sex#c.timew3w4 |
+                          Men  |   .0116044   .0280456     0.41   0.679    -.0433639    .0665727
+                               |
+                          Race |
+                        AfrAm  |  -.1819167   .0878958    -2.07   0.038    -.3541894    -.009644
+                      timew3w4 |          0  (omitted)
+                               |
+               Race#c.timew3w4 |
+                        AfrAm  |   .0259868   .0313733     0.83   0.407    -.0355038    .0874773
+                               |
+                       PovStat |
+                        Below  |   .1063257   .0914032     1.16   0.245    -.0728213    .2854728
+                      timew3w4 |          0  (omitted)
+                               |
+            PovStat#c.timew3w4 |
+                        Below  |  -.0477749   .0344783    -1.39   0.166    -.1153512    .0198013
+                               |
+                       w1edubr |
+                            2  |  -.1426484   .1670838    -0.85   0.393    -.4701267    .1848299
+                            3  |   -.229551   .1787113    -1.28   0.199    -.5798187    .1207168
+                               |
+                      timew3w4 |          0  (omitted)
+                               |
+            w1edubr#c.timew3w4 |
+                            2  |  -.0706302   .0597149    -1.18   0.237    -.1876692    .0464088
+                            3  |    -.12879   .0638585    -2.02   0.044    -.2539504   -.0036297
+                               |
+                   w1WRATtotal |  -.0115621   .0060881    -1.90   0.058    -.0234946    .0003703
+                      timew3w4 |          0  (omitted)
+                               |
+      c.w1WRATtotal#c.timew3w4 |   .0022011   .0021525     1.02   0.307    -.0020178      .00642
+                               |
+                 1.w3currsmoke |   .0992132    .088677     1.12   0.263    -.0745904    .2730168
+                      timew3w4 |          0  (omitted)
+                               |
+        w3currsmoke#c.timew3w4 |
+                            1  |  -.0286057   .0311495    -0.92   0.358    -.0896576    .0324462
+                               |
+                 1.w3currdrugs |   .1672036   .1241583     1.35   0.178    -.0761422    .4105494
+                      timew3w4 |          0  (omitted)
+                               |
+        w3currdrugs#c.timew3w4 |
+                            1  |   .0492248   .0455009     1.08   0.279    -.0399554    .1384049
+                               |
+                         w3HEI |   .0045472   .0036718     1.24   0.216    -.0026493    .0117437
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3HEI#c.timew3w4 |  -.0009113   .0012192    -0.75   0.455    -.0033008    .0014783
+                               |
+                         w3BMI |  -.0128475   .0061378    -2.09   0.036    -.0248775   -.0008176
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3BMI#c.timew3w4 |   .0011974   .0021033     0.57   0.569    -.0029251    .0053198
+                               |
+             w3VitDtotal25OHd3 |  -.0103753   .0042667    -2.43   0.015     -.018738   -.0020126
+                      timew3w4 |          0  (omitted)
+                               |
+c.w3VitDtotal25OHd3#c.timew3w4 |   .0019858   .0015616     1.27   0.203    -.0010749    .0050466
+                               |
+                    w3FolateSI |  -.0085315   .0029015    -2.94   0.003    -.0142182   -.0028447
+                      timew3w4 |          0  (omitted)
+                               |
+       c.w3FolateSI#c.timew3w4 |  -.0003121   .0010124    -0.31   0.758    -.0022964    .0016722
+                               |
+                       w3B12SI |   .0001784   .0002105     0.85   0.397    -.0002342     .000591
+                      timew3w4 |          0  (omitted)
+                               |
+          c.w3B12SI#c.timew3w4 |  -.0000197   .0000702    -0.28   0.779    -.0001573    .0001179
+                               |
+                         w3RDW |   .0104767    .024858     0.42   0.673     -.038244    .0591975
+                      timew3w4 |          0  (omitted)
+                               |
+            c.w3RDW#c.timew3w4 |   .0035722   .0079791     0.45   0.654    -.0120666     .019211
+                               |
+                  w3CVhighChol |
+                          Yes  |   .3034838   .0888297     3.42   0.001     .1293809    .4775868
+                      timew3w4 |          0  (omitted)
+                               |
+       w3CVhighChol#c.timew3w4 |
+                          Yes  |  -.0075646   .0299576    -0.25   0.801    -.0662803    .0511511
+                               |
+                       w3dxHTN |
+                          Yes  |   .2176861   .0855713     2.54   0.011     .0499694    .3854028
+                      timew3w4 |          0  (omitted)
+                               |
+            w3dxHTN#c.timew3w4 |
+                          Yes  |  -.0109011   .0291722    -0.37   0.709    -.0680777    .0462754
+                               |
+              1.w3dxDiabetesbr |   .1635081   .0988471     1.65   0.098    -.0302288    .3572449
+                      timew3w4 |          0  (omitted)
+                               |
+     w3dxDiabetesbr#c.timew3w4 |
+                            1  |  -.0749256   .0339994    -2.20   0.028    -.1415632    -.008288
+                               |
+                     1.w3cvdbr |   .0532562   .1108116     0.48   0.631    -.1639305    .2704429
+                      timew3w4 |          0  (omitted)
+                               |
+            w3cvdbr#c.timew3w4 |
+                            1  |   .0748035    .038452     1.95   0.052    -.0005609     .150168
+                               |
+                      invmills |  -.0099489   .0119232    -0.83   0.404    -.0333179    .0134202
+                      timew3w4 |          0  (omitted)
+                               |
+         c.invmills#c.timew3w4 |   .0084065    .013951     0.60   0.547    -.0189369      .03575
+                               |
+                         _cons |   1.233793   .6039992     2.04   0.041     .0499763     2.41761
+------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0041992    .002056      .0016084    .0109632
+                  var(_cons) |   .2627134    .041739      .1924182    .3586892
+         cov(timew3w4,_cons) |   .0332143   .0070582      .0193805    .0470481
+-----------------------------+------------------------------------------------
+               var(Residual) |    .469698   .0305396      .4134984    .5335357
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 110.61                Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. est store T4_M3_noGDF
+
+. 
+. 
+. *--- WITH GDF-15 interaction (main GDF + GDF*time + exposure#GDF + exposure#GDF*time) ---*
+. di as txt "TABLE S4 (NfL -> Sleep) : Models WITH GDF-15 interaction"
+TABLE S4 (NfL -> Sleep) : Models WITH GDF-15 interaction
+
+. 
+. * Model 1
+. mixed zSleepLatency  c.zLnw3NFL##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -465.72587  (not concave)
+Iteration 1:  Log likelihood = -458.55235  
+Iteration 2:  Log likelihood = -457.20848  
+Iteration 3:  Log likelihood = -456.97007  
+Iteration 4:  Log likelihood = -456.96254  
+Iteration 5:  Log likelihood = -456.96254  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    339
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(15)    =  23.51
+Log likelihood = -456.96254                          Prob > chi2      = 0.0739
+
+----------------------------------------------------------------------------------------------------
+                     zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------------------+----------------------------------------------------------------
+                          zLnw3NFL |   .0706761   .0881358     0.80   0.423    -.1020668    .2434191
+                          timew3w4 |  -.1713816   .1754332    -0.98   0.329    -.5152244    .1724612
+                                   |
+             c.zLnw3NFL#c.timew3w4 |  -.0470215   .0285209    -1.65   0.099    -.1029214    .0088784
+                                   |
+                        zLnw1GDF15 |   .1565532   .0809447     1.93   0.053    -.0020954    .3152019
+                                   |
+           c.zLnw3NFL#c.zLnw1GDF15 |   .0571966   .0661089     0.87   0.387    -.0723744    .1867676
+                                   |
+           c.timew3w4#c.zLnw1GDF15 |  -.0407526   .0257734    -1.58   0.114    -.0912674    .0097623
+                                   |
+c.zLnw3NFL#c.timew3w4#c.zLnw1GDF15 |   -.016849   .0289043    -0.58   0.560    -.0735004    .0398025
+                                   |
+                             w3Age |    -.00863   .0101677    -0.85   0.396    -.0285584    .0112983
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3Age#c.timew3w4 |   .0025512   .0031812     0.80   0.423    -.0036839    .0087863
+                                   |
+                               Sex |
+                              Men  |   .0525389   .1458537     0.36   0.719     -.233329    .3384069
+                          timew3w4 |          0  (omitted)
+                                   |
+                    Sex#c.timew3w4 |
+                              Men  |   -.038928   .0474339    -0.82   0.412    -.1318968    .0540408
+                                   |
+                              Race |
+                            AfrAm  |   .1060536   .1452334     0.73   0.465    -.1785987    .3907059
+                          timew3w4 |          0  (omitted)
+                                   |
+                   Race#c.timew3w4 |
+                            AfrAm  |  -.0405037    .047214    -0.86   0.391    -.1330414     .052034
+                                   |
+                           PovStat |
+                            Below  |   .0917515   .1677472     0.55   0.584     -.237027      .42053
+                          timew3w4 |          0  (omitted)
+                                   |
+                PovStat#c.timew3w4 |
+                            Below  |  -.0004928    .054318    -0.01   0.993    -.1069542    .1059685
+                                   |
+                             _cons |   .4944006   .5532364     0.89   0.372    -.5899228    1.578724
+----------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0021172          .             .           .
+                  var(_cons) |   .3971831          .             .           .
+         cov(timew3w4,_cons) |   .0289983          .             .           .
+-----------------------------+------------------------------------------------
+               var(Residual) |   .4990242          .             .           .
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 48.86                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store TS4_M1_GDF
+
+. 
+. * Model 2
+. mixed zSleepLatency  c.zLnw3NFL##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured) 
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -457.93513  (not concave)
+Iteration 1:  Log likelihood = -450.34007  
+Iteration 2:  Log likelihood = -449.40257  
+Iteration 3:  Log likelihood = -448.73485  
+Iteration 4:  Log likelihood = -448.71052  
+Iteration 5:  Log likelihood =  -448.7105  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    339
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(27)    =  41.58
+Log likelihood =  -448.7105                          Prob > chi2      = 0.0362
+
+----------------------------------------------------------------------------------------------------
+                     zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------------------+----------------------------------------------------------------
+                          zLnw3NFL |   .0776317   .0868877     0.89   0.372     -.092665    .2479284
+                          timew3w4 |     .11149   .2635136     0.42   0.672    -.4049871    .6279671
+                                   |
+             c.zLnw3NFL#c.timew3w4 |  -.0582452     .02855    -2.04   0.041    -.1142023   -.0022881
+                                   |
+                        zLnw1GDF15 |   .1217211   .0850564     1.43   0.152    -.0449863    .2884285
+                                   |
+           c.zLnw3NFL#c.zLnw1GDF15 |   .0641384   .0658956     0.97   0.330    -.0650145    .1932913
+                                   |
+           c.timew3w4#c.zLnw1GDF15 |  -.0363638   .0274401    -1.33   0.185    -.0901453    .0174177
+                                   |
+c.zLnw3NFL#c.timew3w4#c.zLnw1GDF15 |  -.0297725   .0292783    -1.02   0.309    -.0871569    .0276118
+                                   |
+                             w3Age |  -.0086704   .0101532    -0.85   0.393    -.0285703    .0112296
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3Age#c.timew3w4 |   .0032815   .0031973     1.03   0.305    -.0029851    .0095482
+                                   |
+                               Sex |
+                              Men  |   .0152952   .1488507     0.10   0.918    -.2764467    .3070372
+                          timew3w4 |          0  (omitted)
+                                   |
+                    Sex#c.timew3w4 |
+                              Men  |  -.0591893   .0480031    -1.23   0.218    -.1532735     .034895
+                                   |
+                              Race |
+                            AfrAm  |   .0234473   .1553728     0.15   0.880    -.2810778    .3279725
+                          timew3w4 |          0  (omitted)
+                                   |
+                   Race#c.timew3w4 |
+                            AfrAm  |  -.0365138   .0502743    -0.73   0.468    -.1350497    .0620221
+                                   |
+                           PovStat |
+                            Below  |   .0353709   .1719695     0.21   0.837    -.3016832    .3724251
+                          timew3w4 |          0  (omitted)
+                                   |
+                PovStat#c.timew3w4 |
+                            Below  |  -.0134859    .055132    -0.24   0.807    -.1215426    .0945708
+                                   |
+                           w1edubr |
+                                2  |  -.1676985   .3138929    -0.53   0.593    -.7829173    .4475203
+                                3  |  -.2777807   .3368277    -0.82   0.410    -.9379509    .3823895
+                                   |
+                          timew3w4 |          0  (omitted)
+                                   |
+                w1edubr#c.timew3w4 |
+                                2  |    -.17089   .1115327    -1.53   0.125      -.38949      .04771
+                                3  |  -.1490295   .1174789    -1.27   0.205    -.3792839     .081225
+                                   |
+                       w1WRATtotal |  -.0173513   .0108282    -1.60   0.109    -.0385742    .0038717
+                          timew3w4 |          0  (omitted)
+                                   |
+          c.w1WRATtotal#c.timew3w4 |    .000678   .0035653     0.19   0.849    -.0063098    .0076658
+                                   |
+                     1.w3currsmoke |   .1449308   .1656213     0.88   0.382    -.1796809    .4695425
+                          timew3w4 |          0  (omitted)
+                                   |
+            w3currsmoke#c.timew3w4 |
+                                1  |  -.0989484    .056774    -1.74   0.081    -.2102233    .0123265
+                                   |
+                     1.w3currdrugs |   .1890738   .2274898     0.83   0.406     -.256798    .6349455
+                          timew3w4 |          0  (omitted)
+                                   |
+            w3currdrugs#c.timew3w4 |
+                                1  |   .1004724   .0824187     1.22   0.223    -.0610654    .2620101
+                                   |
+                             w3HEI |   .0105219   .0067551     1.56   0.119    -.0027179    .0237616
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3HEI#c.timew3w4 |  -.0034725    .002341    -1.48   0.138    -.0080607    .0011158
+                                   |
+                             _cons |    .955271   .8257314     1.16   0.247    -.6631328    2.573675
+----------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0018369   .0022619      .0001644    .0205217
+                  var(_cons) |   .3792267   .0866967      .2422713    .5936027
+         cov(timew3w4,_cons) |   .0263933   .0148299     -.0026727    .0554593
+-----------------------------+------------------------------------------------
+               var(Residual) |   .4772953   .0522339      .3851536    .5914805
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 47.81                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store TS4_M2_GDF
+
+. 
+. * Model 3
+. mixed zSleepLatency  c.zLnw3NFL##c.timew3w4##c.zLnw1GDF15 ///
+> c.w3Age##c.timew3w4 ///
+>     i.Sex##c.timew3w4 ///
+>     i.Race##c.timew3w4 ///
+>     i.PovStat##c.timew3w4 ///
+>         i.w1edubr##c.timew3w4 ///
+>     c.w1WRATtotal##c.timew3w4 ///
+>     i.w3currsmoke##c.timew3w4 ///
+>     i.w3currdrugs##c.timew3w4 ///
+>     c.w3HEI##c.timew3w4 ///
+>         c.w3BMI##c.timew3w4 ///
+>     c.w3VitDtotal25OHd3##c.timew3w4 ///
+>     c.w3FolateSI##c.timew3w4 ///
+>     c.w3B12SI##c.timew3w4 ///
+>     c.w3RDW##c.timew3w4 ///
+>     i.w3CVhighChol##c.timew3w4 ///
+>     i.w3dxHTN##c.timew3w4 ///
+>     i.w3dxDiabetesbr##c.timew3w4 ///
+>     i.w3cvdbr##c.timew3w4 ///
+>     c.invmills##c.timew3w4 ///
+> || HNDID: c.timew3w4, covariance(unstructured)
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+note: timew3w4 omitted because of collinearity.
+
+Performing EM optimization ...
+
+Performing gradient-based optimization: 
+Iteration 0:  Log likelihood = -445.01324  (not concave)
+Iteration 1:  Log likelihood = -435.63982  
+Iteration 2:  Log likelihood = -435.14975  
+Iteration 3:  Log likelihood =  -433.5321  
+Iteration 4:  Log likelihood = -433.50882  
+Iteration 5:  Log likelihood = -433.50882  
+
+Computing standard errors ...
+
+Mixed-effects ML regression                          Number of obs    =    339
+Group variable: HNDID                                Number of groups =    173
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.0
+                                                                  max =      2
+                                                     Wald chi2(47)    =  77.80
+Log likelihood = -433.50882                          Prob > chi2      = 0.0031
+
+----------------------------------------------------------------------------------------------------
+                     zSleepLatency | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------------------+----------------------------------------------------------------
+                          zLnw3NFL |    .107095   .0892975     1.20   0.230    -.0679249    .2821149
+                          timew3w4 |   -.172034   .3676125    -0.47   0.640    -.8925412    .5484732
+                                   |
+             c.zLnw3NFL#c.timew3w4 |  -.0675504   .0297778    -2.27   0.023    -.1259139   -.0091869
+                                   |
+                        zLnw1GDF15 |   .0954804    .084741     1.13   0.260    -.0706089    .2615697
+                                   |
+           c.zLnw3NFL#c.zLnw1GDF15 |   .0725541   .0876804     0.83   0.408    -.0992963    .2444045
+                                   |
+           c.timew3w4#c.zLnw1GDF15 |  -.0460121   .0282848    -1.63   0.104    -.1014492    .0094251
+                                   |
+c.zLnw3NFL#c.timew3w4#c.zLnw1GDF15 |  -.0214552   .0307631    -0.70   0.486    -.0817497    .0388393
+                                   |
+                             w3Age |   -.020671   .0106991    -1.93   0.053    -.0416408    .0002988
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3Age#c.timew3w4 |   .0036777    .003554     1.03   0.301     -.003288    .0106435
+                                   |
+                               Sex |
+                              Men  |   .0530286   .1544308     0.34   0.731    -.2496501    .3557074
+                          timew3w4 |          0  (omitted)
+                                   |
+                    Sex#c.timew3w4 |
+                              Men  |  -.0363767   .0502828    -0.72   0.469    -.1349293    .0621758
+                                   |
+                              Race |
+                            AfrAm  |  -.0302783   .1701696    -0.18   0.859    -.3638046    .3032479
+                          timew3w4 |          0  (omitted)
+                                   |
+                   Race#c.timew3w4 |
+                            AfrAm  |  -.0416479   .0583899    -0.71   0.476      -.15609    .0727943
+                                   |
+                           PovStat |
+                            Below  |   .0585956   .1668304     0.35   0.725    -.2683859    .3855771
+                          timew3w4 |          0  (omitted)
+                                   |
+                PovStat#c.timew3w4 |
+                            Below  |  -.0197702   .0579201    -0.34   0.733    -.1332915    .0937511
+                                   |
+                           w1edubr |
+                                2  |  -.1119572   .3263988    -0.34   0.732    -.7516871    .5277727
+                                3  |  -.1749294   .3435822    -0.51   0.611    -.8483382    .4984793
+                                   |
+                          timew3w4 |          0  (omitted)
+                                   |
+                w1edubr#c.timew3w4 |
+                                2  |  -.1817724    .122837    -1.48   0.139    -.4225284    .0589837
+                                3  |  -.1487172   .1283692    -1.16   0.247    -.4003161    .1028818
+                                   |
+                       w1WRATtotal |   -.025238   .0109298    -2.31   0.021    -.0466601    -.003816
+                          timew3w4 |          0  (omitted)
+                                   |
+          c.w1WRATtotal#c.timew3w4 |   .0015015    .003734     0.40   0.688    -.0058171    .0088201
+                                   |
+                     1.w3currsmoke |   .2511198   .1682266     1.49   0.136    -.0785983    .5808378
+                          timew3w4 |          0  (omitted)
+                                   |
+            w3currsmoke#c.timew3w4 |
+                                1  |  -.0658009   .0586941    -1.12   0.262    -.1808392    .0492374
+                                   |
+                     1.w3currdrugs |   .1529898   .2224531     0.69   0.492    -.2830102    .5889899
+                          timew3w4 |          0  (omitted)
+                                   |
+            w3currdrugs#c.timew3w4 |
+                                1  |   .1148711   .0825956     1.39   0.164    -.0470133    .2767555
+                                   |
+                             w3HEI |   .0101273   .0068784     1.47   0.141    -.0033541    .0236088
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3HEI#c.timew3w4 |   -.004641   .0023424    -1.98   0.048     -.009232   -.0000499
+                                   |
+                             w3BMI |   .0092081    .011252     0.82   0.413    -.0128455    .0312617
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3BMI#c.timew3w4 |  -.0036266   .0037141    -0.98   0.329    -.0109062    .0036529
+                                   |
+                 w3VitDtotal25OHd3 |  -.0087053   .0078304    -1.11   0.266    -.0240526     .006642
+                          timew3w4 |          0  (omitted)
+                                   |
+    c.w3VitDtotal25OHd3#c.timew3w4 |   .0007647   .0027076     0.28   0.778    -.0045421    .0060716
+                                   |
+                        w3FolateSI |  -.0002828   .0056089    -0.05   0.960    -.0112761    .0107105
+                          timew3w4 |          0  (omitted)
+                                   |
+           c.w3FolateSI#c.timew3w4 |   .0010033   .0019011     0.53   0.598    -.0027228    .0047293
+                                   |
+                           w3B12SI |    .000184   .0003568     0.52   0.606    -.0005153    .0008833
+                          timew3w4 |          0  (omitted)
+                                   |
+              c.w3B12SI#c.timew3w4 |   .0000375   .0001112     0.34   0.736    -.0001804    .0002554
+                                   |
+                             w3RDW |  -.0103273   .0451008    -0.23   0.819    -.0987231    .0780686
+                          timew3w4 |          0  (omitted)
+                                   |
+                c.w3RDW#c.timew3w4 |   .0204552   .0136147     1.50   0.133    -.0062292    .0471397
+                                   |
+                      w3CVhighChol |
+                              Yes  |   .3454361   .1633036     2.12   0.034      .025367    .6655053
+                          timew3w4 |          0  (omitted)
+                                   |
+           w3CVhighChol#c.timew3w4 |
+                              Yes  |   .0096537   .0514548     0.19   0.851    -.0911958    .1105033
+                                   |
+                           w3dxHTN |
+                              Yes  |   .3463184   .1566656     2.21   0.027     .0392596    .6533773
+                          timew3w4 |          0  (omitted)
+                                   |
+                w3dxHTN#c.timew3w4 |
+                              Yes  |   .0418102   .0533101     0.78   0.433    -.0626756     .146296
+                                   |
+                  1.w3dxDiabetesbr |   .1584285   .1731763     0.91   0.360    -.1809908    .4978479
+                          timew3w4 |          0  (omitted)
+                                   |
+         w3dxDiabetesbr#c.timew3w4 |
+                                1  |  -.0852992    .055676    -1.53   0.126    -.1944221    .0238238
+                                   |
+                         1.w3cvdbr |   .0381808   .2081615     0.18   0.854    -.3698083    .4461699
+                          timew3w4 |          0  (omitted)
+                                   |
+                w3cvdbr#c.timew3w4 |
+                                1  |   .0747709    .064303     1.16   0.245    -.0512607    .2008025
+                                   |
+                          invmills |   .0060067   .0183243     0.33   0.743    -.0299082    .0419216
+                          timew3w4 |          0  (omitted)
+                                   |
+             c.invmills#c.timew3w4 |  -.0078526   .0218211    -0.36   0.719    -.0506212     .034916
+                                   |
+                             _cons |   1.490011   1.153874     1.29   0.197    -.7715395    3.751562
+----------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Unstructured          |
+               var(timew3w4) |   .0007949   .0015427      .0000177    .0356638
+                  var(_cons) |   .3244542   .0797052      .2004693    .5251207
+         cov(timew3w4,_cons) |   .0160596   .0145793     -.0125152    .0446344
+-----------------------------+------------------------------------------------
+               var(Residual) |   .4643081      .0512      .3740614    .5763278
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(3) = 36.18                 Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. est store TS4_M3_GDF
+
+. 
+. 
+. *========================================================================================
+. * Optional: display the exact coefficient names you'll pull into tables
+. *========================================================================================
+. di as txt "Coefficient guide for Table cells:"
+Coefficient guide for Table cells:
+
+. di as txt "  Sleep->NfL baseline effect:              zSleepLatency"
+  Sleep->NfL baseline effect:              zSleepLatency
+
+. di as txt "  Sleep->NfL annual change effect:         zSleepLatency#timew3w4"
+  Sleep->NfL annual change effect:         zSleepLatency#timew3w4
+
+. di as txt "  Sleep->NfL GDF-15 effect modification:   zSleepLatency#zLnw1GDF15"
+  Sleep->NfL GDF-15 effect modification:   zSleepLatency#zLnw1GDF15
+
+. di as txt "  Sleep->NfL GDF-15 x TIME modification:   zSleepLatency#zLnw1GDF15#timew3w4"
+  Sleep->NfL GDF-15 x TIME modification:   zSleepLatency#zLnw1GDF15#timew3w4
+
+. di as txt "  NfL->Sleep baseline effect:              zLnNFL"
+  NfL->Sleep baseline effect:              zLnNFL
+
+. di as txt "  NfL->Sleep annual change effect:         zLnNFL#timew3w4"
+  NfL->Sleep annual change effect:         zLnNFL#timew3w4
+
+. di as txt "  NfL->Sleep GDF-15 effect modification:   zLnNFL#zLnw1GDF15"
+  NfL->Sleep GDF-15 effect modification:   zLnNFL#zLnw1GDF15
+
+. di as txt "  NfL->Sleep GDF-15 x TIME modification:   zLnNFL#zLnw1GDF15#timew3w4"
+  NfL->Sleep GDF-15 x TIME modification:   zLnNFL#zLnw1GDF15#timew3w4
+
+. 
+. capture log close

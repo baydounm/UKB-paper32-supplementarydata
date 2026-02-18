@@ -1,0 +1,902 @@
+
+. 
+. 
+. 
+. ****************************************GENERATE WAVES 1, 3 AND 4 EXPOSURE AND COVARIATE FILES**************************
+. 
+. ***STEP 1A: WAVE 1 DATA: Add w1 stubs**
+. use 2026-01-16_gdf_nfl
+
+. keep if HNDwave==1
+(4,639 observations deleted)
+
+. save 2026-01-16_gdf_nfl_wave1,replace
+file 2026-01-16_gdf_nfl_wave1.dta saved
+
+. 
+. use 2026-01-16_gdf_nfl_wave1,clear
+
+. 
+. describe
+
+Contains data from 2026-01-16_gdf_nfl_wave1.dta
+ Observations:         3,720                  
+    Variables:            66                  18 Jan 2026 17:23
+----------------------------------------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+HNDID           double  %12.0g                
+HNDwave         byte    %8.0g                 
+Sex             byte    %8.0g      Sex        
+Race            byte    %8.0g      Race       
+PovStat         byte    %8.0g      PovStat    
+EducationYr     byte    %8.0g                 
+EducationHS     byte    %8.0g      EducationHS
+                                              
+WRATlett        byte    %8.0g                 
+WRATword        byte    %8.0g                 
+WRATtotal       byte    %8.0g                 
+WRATgrade       byte    %8.0g      WRATgrade
+                                              
+DOV             long    %tdD_m_Y              
+Age             double  %12.0g                
+SF01            byte    %8.0g      SF01       
+NFL             double  %12.0g                
+Plate           byte    %8.0g                 
+PSQC7           byte    %8.0g                 
+PSQC6           byte    %8.0g                 
+PSQC5           byte    %8.0g                 
+PSQC3           byte    %8.0g                 
+PSQC2           byte    %8.0g                 
+PSQC1           byte    %8.0g                 
+PSQglobal       byte    %8.0g                 
+PSQIsleepDur    byte    %8.0g                 
+PSQIsleepDis    byte    %8.0g                 
+PSQIsleepLat    byte    %8.0g                 
+PSQIdysfunc     byte    %8.0g                 
+PSQIsleepEffic  byte    %8.0g                 
+PSQIsleepQual   byte    %8.0g                 
+PSQIsleepMeds   byte    %8.0g                 
+PSQItotal       byte    %8.0g                 
+PSQItotCat      byte    %8.0g      PSQItotCat
+                                              
+BMI             double  %12.0g                
+BPsitRsys       int     %8.0g                 
+BPsitRdia       int     %8.0g                 
+BPsitLsys       int     %8.0g                 
+BPsitLdia       int     %8.0g                 
+Albumin         double  %12.0g                
+CRP             double  %12.0g                
+HDL             int     %8.0g                 
+Chol            int     %8.0g                 
+HgbA1C          double  %12.0g                
+Fasting         byte    %8.0g      Fasting    
+RDW             double  %12.0g                
+Folate          double  %12.0g                
+B12             int     %8.0g                 
+VitDtotal25OHd3 double  %12.0g                
+CigaretteCurr   byte    %8.0g      CigaretteCurr
+                                              
+CokeCurr        byte    %8.0g      CokeCurr   
+MarijCurr       byte    %8.0g      MarijCurr
+                                              
+OpiateCurr      byte    %8.0g      OpiateCurr
+                                              
+CVhighChol      byte    %8.0g      CVhighChol
+                                              
+CVaFib          byte    %8.0g      CVaFib     
+CVangina        byte    %8.0g      CVangina   
+CVcad           byte    %8.0g      CVcad      
+CVchf           byte    %8.0g      CVchf      
+CVmi            byte    %8.0g      CVmi       
+dxHTN           byte    %8.0g      dxHTN      
+dxDiabetes      byte    %8.0g      dxDiabetes
+                                              
+CES             byte    %8.0g                 
+hei2010_total~e double  %12.0g                
+Energy_d1       double  %12.0g                
+Energy_d2       double  %12.0g                
+rxCholesterol~a byte    %8.0g      rxCholesterolemia
+                                              
+GDF_conc        double  %12.0g                
+allostatic_load byte    %8.0g                 
+----------------------------------------------------------------------------------------------------------------------------------------
+Sorted by: HNDID
+
+. su
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       HNDID |      3,720    8.16e+09    4.20e+07   8.03e+09   8.22e+09
+     HNDwave |      3,720           1           0          1          1
+         Sex |      3,720    1.452957     .497849          1          2
+        Race |      3,720     1.59086    .4917412          1          2
+     PovStat |      3,720    1.412634    .4923743          1          2
+-------------+---------------------------------------------------------
+ EducationYr |      3,647    12.05128    2.543393          1         20
+ EducationHS |      3,647    1.658624    .4742365          1          2
+    WRATlett |      2,987    14.97757    .3639375          3         15
+    WRATword |      2,987     26.9682    8.167658          0         42
+   WRATtotal |      2,987    41.94576    8.239695          4         57
+-------------+---------------------------------------------------------
+   WRATgrade |      2,987    4.820556    1.954422          1          7
+         DOV |      3,720    17106.18    470.4809      16298      17982
+         Age |      3,720    48.26927    9.357168       29.8       66.2
+        SF01 |      3,717     3.08071    .9902358          1          5
+         NFL |        694    8.381424    6.105886   1.283666   77.89033
+-------------+---------------------------------------------------------
+       Plate |        694    16.59942    9.248738          1         33
+       PSQC7 |          0
+       PSQC6 |          0
+       PSQC5 |          0
+       PSQC3 |          0
+-------------+---------------------------------------------------------
+       PSQC2 |          0
+       PSQC1 |          0
+   PSQglobal |          0
+PSQIsleepDur |          0
+PSQIsleepDis |          0
+-------------+---------------------------------------------------------
+PSQIsleepLat |          0
+ PSQIdysfunc |          0
+PSQIsleepE~c |          0
+PSQIsleepQ~l |          0
+PSQIsleepM~s |          0
+-------------+---------------------------------------------------------
+   PSQItotal |          0
+  PSQItotCat |          0
+         BMI |      2,853     30.0263    7.921048   14.35524     70.069
+   BPsitRsys |      2,766    121.1312    18.03847         80        194
+   BPsitRdia |      2,765    73.00434    11.44163         40        144
+-------------+---------------------------------------------------------
+   BPsitLsys |      2,740    120.1639    18.14553         76        217
+   BPsitLdia |      2,733    73.10392      11.247         37        158
+     Albumin |      2,753    4.270432     .343827        2.2        5.3
+         CRP |      2,646    5.036731    10.10386       .005        163
+         HDL |      2,751    52.74264    17.28135         11        175
+-------------+---------------------------------------------------------
+        Chol |      2,752    187.0883    43.35285         68        651
+      HgbA1C |      2,754    6.008642     1.31885        3.2       17.5
+     Fasting |      2,825    1.947965    .2221378          1          2
+         RDW |      2,744    14.19657    1.724912       11.1       34.9
+      Folate |      2,747    14.33411     6.68245        1.1       92.9
+-------------+---------------------------------------------------------
+         B12 |      2,749    521.5056     250.664        142       2130
+VitDtotal2~3 |          0
+CigaretteC~r |      2,585    1.511799    .4999575          1          2
+    CokeCurr |      2,591     1.93902    .2393404          1          2
+   MarijCurr |      2,579    1.863513    .3433716          1          2
+-------------+---------------------------------------------------------
+  OpiateCurr |      2,509    1.963332    .1879828          1          2
+  CVhighChol |      2,497    1.271526    .4448357          1          2
+      CVaFib |      2,504    1.079073    .2699073          1          2
+    CVangina |      2,504    1.093051    .2905621          1          2
+       CVcad |      2,505    1.038723    .1929715          1          2
+-------------+---------------------------------------------------------
+       CVchf |      2,505    1.028743    .1671153          1          2
+        CVmi |      2,503    1.036756    .1881995          1          2
+       dxHTN |      2,750    1.467273    .4990185          1          2
+  dxDiabetes |      2,756    1.526488    .7736745          1          3
+         CES |      2,736    15.16301    11.44406          0         59
+-------------+---------------------------------------------------------
+hei2010_to~e |      2,177    42.59318    11.48268   12.62117   89.42492
+   Energy_d1 |      3,387      2031.9    1201.799     48.438   13013.16
+   Energy_d2 |      2,202    1986.124    1131.563     78.033   14354.99
+rxCholeste~a |      2,680    1.140672    .3477474          1          2
+    GDF_conc |      1,036    954.1441    1110.329   84.33488   13029.56
+-------------+---------------------------------------------------------
+allostatic~d |      2,321    1.952176      1.3225          0          7
+
+. 
+. capture drop dup
+
+. duplicates tag HNDID, gen(dup)
+
+Duplicates in terms of HNDID
+
+. tab dup
+
+        dup |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      3,720      100.00      100.00
+------------+-----------------------------------
+      Total |      3,720      100.00
+
+. 
+. 
+. 
+. capture rename w1* *
+
+. 
+. save, replace
+file 2026-01-16_gdf_nfl_wave1.dta saved
+
+. 
+. addstub EducationYr EducationHS WRATlett WRATword WRATtotal WRATgrade DOV Age SF01 NFL Plate BMI BPsitRsys BPsitRdia BPsitLsys BPsitLd
+> ia Albumin CRP HDL Chol HgbA1C Fasting RDW Folate B12  CigaretteCurr CokeCurr MarijCurr OpiateCurr CVhighChol CVaFib CVangina CVcad CV
+> chf CVmi dxHTN dxDiabetes CES hei2010_total_score Energy_d1 Energy_d2 rxCholesterolemia GDF_conc allostatic_load, stub(w1)
+
+. 
+. save Wave1_HANDLSdata, replace
+file Wave1_HANDLSdata.dta saved
+
+. 
+. capture rename HNDid HNDID
+
+. sort HNDID
+
+. 
+. su w1*
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w1Educatio~r |      3,647    12.05128    2.543393          1         20
+w1Educatio~S |      3,647    1.658624    .4742365          1          2
+  w1WRATlett |      2,987    14.97757    .3639375          3         15
+  w1WRATword |      2,987     26.9682    8.167658          0         42
+ w1WRATtotal |      2,987    41.94576    8.239695          4         57
+-------------+---------------------------------------------------------
+ w1WRATgrade |      2,987    4.820556    1.954422          1          7
+       w1DOV |      3,720    17106.18    470.4809      16298      17982
+       w1Age |      3,720    48.26927    9.357168       29.8       66.2
+      w1SF01 |      3,717     3.08071    .9902358          1          5
+       w1NFL |        694    8.381424    6.105886   1.283666   77.89033
+-------------+---------------------------------------------------------
+     w1Plate |        694    16.59942    9.248738          1         33
+       w1BMI |      2,853     30.0263    7.921048   14.35524     70.069
+ w1BPsitRsys |      2,766    121.1312    18.03847         80        194
+ w1BPsitRdia |      2,765    73.00434    11.44163         40        144
+ w1BPsitLsys |      2,740    120.1639    18.14553         76        217
+-------------+---------------------------------------------------------
+ w1BPsitLdia |      2,733    73.10392      11.247         37        158
+   w1Albumin |      2,753    4.270432     .343827        2.2        5.3
+       w1CRP |      2,646    5.036731    10.10386       .005        163
+       w1HDL |      2,751    52.74264    17.28135         11        175
+      w1Chol |      2,752    187.0883    43.35285         68        651
+-------------+---------------------------------------------------------
+    w1HgbA1C |      2,754    6.008642     1.31885        3.2       17.5
+   w1Fasting |      2,825    1.947965    .2221378          1          2
+       w1RDW |      2,744    14.19657    1.724912       11.1       34.9
+    w1Folate |      2,747    14.33411     6.68245        1.1       92.9
+       w1B12 |      2,749    521.5056     250.664        142       2130
+-------------+---------------------------------------------------------
+w1Cigarett~r |      2,585    1.511799    .4999575          1          2
+  w1CokeCurr |      2,591     1.93902    .2393404          1          2
+ w1MarijCurr |      2,579    1.863513    .3433716          1          2
+w1OpiateCurr |      2,509    1.963332    .1879828          1          2
+w1CVhighChol |      2,497    1.271526    .4448357          1          2
+-------------+---------------------------------------------------------
+    w1CVaFib |      2,504    1.079073    .2699073          1          2
+  w1CVangina |      2,504    1.093051    .2905621          1          2
+     w1CVcad |      2,505    1.038723    .1929715          1          2
+     w1CVchf |      2,505    1.028743    .1671153          1          2
+      w1CVmi |      2,503    1.036756    .1881995          1          2
+-------------+---------------------------------------------------------
+     w1dxHTN |      2,750    1.467273    .4990185          1          2
+w1dxDiabetes |      2,756    1.526488    .7736745          1          3
+       w1CES |      2,736    15.16301    11.44406          0         59
+w1hei2010_~e |      2,177    42.59318    11.48268   12.62117   89.42492
+ w1Energy_d1 |      3,387      2031.9    1201.799     48.438   13013.16
+-------------+---------------------------------------------------------
+ w1Energy_d2 |      2,202    1986.124    1131.563     78.033   14354.99
+w1rxCholes~a |      2,680    1.140672    .3477474          1          2
+  w1GDF_conc |      1,036    954.1441    1110.329   84.33488   13029.56
+w1allostat~d |      2,321    1.952176      1.3225          0          7
+
+. 
+. save 2026-01-16_gdf_nfl_wave1, replace
+file 2026-01-16_gdf_nfl_wave1.dta saved
+
+. 
+. **STEP 1B: WAVE 3 DATA: Add w3 stubs**
+. 
+. use 2026-01-16_gdf_nfl,clear
+
+. 
+. keep if HNDwave==3
+(5,891 observations deleted)
+
+. 
+. save 2026-01-16_gdf_nfl_wave3, replace
+file 2026-01-16_gdf_nfl_wave3.dta saved
+
+. 
+. 
+. use 2026-01-16_gdf_nfl_wave3,clear
+
+. 
+. describe
+
+Contains data from 2026-01-16_gdf_nfl_wave3.dta
+ Observations:         2,468                  
+    Variables:            66                  18 Jan 2026 17:23
+----------------------------------------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+HNDID           double  %12.0g                
+HNDwave         byte    %8.0g                 
+Sex             byte    %8.0g      Sex        
+Race            byte    %8.0g      Race       
+PovStat         byte    %8.0g      PovStat    
+EducationYr     byte    %8.0g                 
+EducationHS     byte    %8.0g      EducationHS
+                                              
+WRATlett        byte    %8.0g                 
+WRATword        byte    %8.0g                 
+WRATtotal       byte    %8.0g                 
+WRATgrade       byte    %8.0g      WRATgrade
+                                              
+DOV             long    %tdD_m_Y              
+Age             double  %12.0g                
+SF01            byte    %8.0g      SF01       
+NFL             double  %12.0g                
+Plate           byte    %8.0g                 
+PSQC7           byte    %8.0g                 
+PSQC6           byte    %8.0g                 
+PSQC5           byte    %8.0g                 
+PSQC3           byte    %8.0g                 
+PSQC2           byte    %8.0g                 
+PSQC1           byte    %8.0g                 
+PSQglobal       byte    %8.0g                 
+PSQIsleepDur    byte    %8.0g                 
+PSQIsleepDis    byte    %8.0g                 
+PSQIsleepLat    byte    %8.0g                 
+PSQIdysfunc     byte    %8.0g                 
+PSQIsleepEffic  byte    %8.0g                 
+PSQIsleepQual   byte    %8.0g                 
+PSQIsleepMeds   byte    %8.0g                 
+PSQItotal       byte    %8.0g                 
+PSQItotCat      byte    %8.0g      PSQItotCat
+                                              
+BMI             double  %12.0g                
+BPsitRsys       int     %8.0g                 
+BPsitRdia       int     %8.0g                 
+BPsitLsys       int     %8.0g                 
+BPsitLdia       int     %8.0g                 
+Albumin         double  %12.0g                
+CRP             double  %12.0g                
+HDL             int     %8.0g                 
+Chol            int     %8.0g                 
+HgbA1C          double  %12.0g                
+Fasting         byte    %8.0g      Fasting    
+RDW             double  %12.0g                
+Folate          double  %12.0g                
+B12             int     %8.0g                 
+VitDtotal25OHd3 double  %12.0g                
+CigaretteCurr   byte    %8.0g      CigaretteCurr
+                                              
+CokeCurr        byte    %8.0g      CokeCurr   
+MarijCurr       byte    %8.0g      MarijCurr
+                                              
+OpiateCurr      byte    %8.0g      OpiateCurr
+                                              
+CVhighChol      byte    %8.0g      CVhighChol
+                                              
+CVaFib          byte    %8.0g      CVaFib     
+CVangina        byte    %8.0g      CVangina   
+CVcad           byte    %8.0g      CVcad      
+CVchf           byte    %8.0g      CVchf      
+CVmi            byte    %8.0g      CVmi       
+dxHTN           byte    %8.0g      dxHTN      
+dxDiabetes      byte    %8.0g      dxDiabetes
+                                              
+CES             byte    %8.0g                 
+hei2010_total~e double  %12.0g                
+Energy_d1       double  %12.0g                
+Energy_d2       double  %12.0g                
+rxCholesterol~a byte    %8.0g      rxCholesterolemia
+                                              
+GDF_conc        double  %12.0g                
+allostatic_load byte    %8.0g                 
+----------------------------------------------------------------------------------------------------------------------------------------
+Sorted by: HNDID
+
+. summarize
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       HNDID |      2,468    8.16e+09    4.33e+07   8.03e+09   8.22e+09
+     HNDwave |      2,468           3           0          3          3
+         Sex |      2,468    1.422609    .4940745          1          2
+        Race |      2,468    1.616694    .4862905          1          2
+     PovStat |      2,468    1.404781    .4909491          1          2
+-------------+---------------------------------------------------------
+ EducationYr |      2,434    12.18488    2.579345          1         20
+ EducationHS |      2,434    1.677486    .4675347          1          2
+    WRATlett |      2,372    14.97513     .397977          3         15
+    WRATword |      2,372    27.13238    7.982753          0         42
+   WRATtotal |      2,372     42.1075    8.065516          4         57
+-------------+---------------------------------------------------------
+   WRATgrade |      2,372     4.85371    1.927431          1          7
+         DOV |      2,468    18812.51    417.3649      18086      19683
+         Age |      2,468    52.97776    9.033023       32.9         73
+        SF01 |      1,760    3.114773    .9365353          1          5
+         NFL |        709    10.83254    12.56278   .8346601   215.1709
+-------------+---------------------------------------------------------
+       Plate |        709    16.43441    9.247553          1         33
+       PSQC7 |      1,563    .8189379    .8497041          0          3
+       PSQC6 |      1,578    .6989861    1.154523          0          3
+       PSQC5 |      1,563    1.264875    .6893843          0          3
+       PSQC3 |      1,580    1.586076    .9560625          0          3
+-------------+---------------------------------------------------------
+       PSQC2 |      1,578    1.553866      1.0534          0          3
+       PSQC1 |      1,577    1.230184    .8502923          0          3
+   PSQglobal |      1,548    7.135013    3.844823          0         18
+PSQIsleepDur |          0
+PSQIsleepDis |          0
+-------------+---------------------------------------------------------
+PSQIsleepLat |          0
+ PSQIdysfunc |          0
+PSQIsleepE~c |          0
+PSQIsleepQ~l |          0
+PSQIsleepM~s |          0
+-------------+---------------------------------------------------------
+   PSQItotal |          0
+  PSQItotCat |          0
+         BMI |      2,291    30.63998    7.955704       12.3         88
+   BPsitRsys |      2,263    122.9585    18.23062         76        220
+   BPsitRdia |      2,262    70.58267    10.04919         40        120
+-------------+---------------------------------------------------------
+   BPsitLsys |      2,250    122.2787    17.98661         76        216
+   BPsitLdia |      2,246    71.32502    10.32727         40        116
+     Albumin |      2,270    4.333789    .3233109        2.6        5.4
+         CRP |      2,217    7.886284    29.70949   .0167696   1277.805
+         HDL |      2,268    56.65785    18.58656         19        176
+-------------+---------------------------------------------------------
+        Chol |      2,269    187.4606    41.57405         78        414
+      HgbA1C |      2,265    6.036865    1.241404        3.8       16.2
+     Fasting |      2,292     1.92452    .2642218          1          2
+         RDW |      2,267    14.46855    1.745698       11.6         35
+      Folate |      2,262    15.19752     6.62934        1.1         25
+-------------+---------------------------------------------------------
+         B12 |      2,262    480.4094    251.2276         99       2100
+VitDtotal2~3 |      2,264    19.84563     10.5624        3.9         91
+CigaretteC~r |      2,103    1.599144    .4901884          1          2
+    CokeCurr |      1,942    1.969104    .1730805          1          2
+   MarijCurr |      1,990    1.882412    .3222005          1          2
+-------------+---------------------------------------------------------
+  OpiateCurr |      1,877    1.973362    .1610667          1          2
+  CVhighChol |      2,285    1.363239     .481038          1          2
+      CVaFib |      2,285    1.089716    .2858363          1          2
+    CVangina |      2,285    1.100656    .3009391          1          2
+       CVcad |      2,285    1.042888    .2026498          1          2
+-------------+---------------------------------------------------------
+       CVchf |      2,285    1.034573    .1827364          1          2
+        CVmi |      2,285    1.039387    .1945572          1          2
+       dxHTN |      2,293    1.580898    .4935197          1          2
+  dxDiabetes |      2,314    1.589023    .8128245          1          3
+         CES |      2,254    15.81233    11.65942          0         56
+-------------+---------------------------------------------------------
+hei2010_to~e |      2,140     46.2576    12.05283   16.62035   98.33624
+   Energy_d1 |      2,225    1908.897    962.6238          0    7894.61
+   Energy_d2 |      2,167    2138.512    1040.939      8.213   8551.992
+rxCholeste~a |      2,279    1.201843    .4014637          1          2
+    GDF_conc |          0
+-------------+---------------------------------------------------------
+allostatic~d |      2,118    2.022663    1.285601          0          7
+
+. 
+. capture drop dup
+
+. duplicates tag HNDID, gen(dup)
+
+Duplicates in terms of HNDID
+
+. tab dup
+
+        dup |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,468      100.00      100.00
+------------+-----------------------------------
+      Total |      2,468      100.00
+
+. 
+. 
+. 
+. capture rename w3* *
+
+. 
+. save, replace
+file 2026-01-16_gdf_nfl_wave3.dta saved
+
+. 
+. capture rename HNDid HNDID
+
+. sort HNDID
+
+. 
+. save Wave3_HANDLSdata, replace
+file Wave3_HANDLSdata.dta saved
+
+. 
+. addstub EducationYr EducationHS WRATlett WRATword WRATtotal WRATgrade DOV Age SF01 NFL Plate PSQC7 PSQC6 PSQC5 PSQC3 PSQC2 PSQC1 BMI B
+> PsitRsys BPsitRdia BPsitLsys BPsitLdia Albumin CRP HDL Chol HgbA1C Fasting RDW Folate B12 VitDtotal25OHd3 CigaretteCurr CokeCurr Marij
+> Curr OpiateCurr CVhighChol CVaFib CVangina CVcad CVchf CVmi dxHTN dxDiabetes CES hei2010_total_score Energy_d1 Energy_d2 rxCholesterol
+> emia allostatic_load, stub(w3)
+
+. 
+. 
+. su w3*
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w3Educatio~r |      2,434    12.18488    2.579345          1         20
+w3Educatio~S |      2,434    1.677486    .4675347          1          2
+  w3WRATlett |      2,372    14.97513     .397977          3         15
+  w3WRATword |      2,372    27.13238    7.982753          0         42
+ w3WRATtotal |      2,372     42.1075    8.065516          4         57
+-------------+---------------------------------------------------------
+ w3WRATgrade |      2,372     4.85371    1.927431          1          7
+       w3DOV |      2,468    18812.51    417.3649      18086      19683
+       w3Age |      2,468    52.97776    9.033023       32.9         73
+      w3SF01 |      1,760    3.114773    .9365353          1          5
+       w3NFL |        709    10.83254    12.56278   .8346601   215.1709
+-------------+---------------------------------------------------------
+     w3Plate |        709    16.43441    9.247553          1         33
+     w3PSQC7 |      1,563    .8189379    .8497041          0          3
+     w3PSQC6 |      1,578    .6989861    1.154523          0          3
+     w3PSQC5 |      1,563    1.264875    .6893843          0          3
+     w3PSQC3 |      1,580    1.586076    .9560625          0          3
+-------------+---------------------------------------------------------
+     w3PSQC2 |      1,578    1.553866      1.0534          0          3
+     w3PSQC1 |      1,577    1.230184    .8502923          0          3
+       w3BMI |      2,291    30.63998    7.955704       12.3         88
+ w3BPsitRsys |      2,263    122.9585    18.23062         76        220
+ w3BPsitRdia |      2,262    70.58267    10.04919         40        120
+-------------+---------------------------------------------------------
+ w3BPsitLsys |      2,250    122.2787    17.98661         76        216
+ w3BPsitLdia |      2,246    71.32502    10.32727         40        116
+   w3Albumin |      2,270    4.333789    .3233109        2.6        5.4
+       w3CRP |      2,217    7.886284    29.70949   .0167696   1277.805
+       w3HDL |      2,268    56.65785    18.58656         19        176
+-------------+---------------------------------------------------------
+      w3Chol |      2,269    187.4606    41.57405         78        414
+    w3HgbA1C |      2,265    6.036865    1.241404        3.8       16.2
+   w3Fasting |      2,292     1.92452    .2642218          1          2
+       w3RDW |      2,267    14.46855    1.745698       11.6         35
+    w3Folate |      2,262    15.19752     6.62934        1.1         25
+-------------+---------------------------------------------------------
+       w3B12 |      2,262    480.4094    251.2276         99       2100
+w3VitDtota~3 |      2,264    19.84563     10.5624        3.9         91
+w3Cigarett~r |      2,103    1.599144    .4901884          1          2
+  w3CokeCurr |      1,942    1.969104    .1730805          1          2
+ w3MarijCurr |      1,990    1.882412    .3222005          1          2
+-------------+---------------------------------------------------------
+w3OpiateCurr |      1,877    1.973362    .1610667          1          2
+w3CVhighChol |      2,285    1.363239     .481038          1          2
+    w3CVaFib |      2,285    1.089716    .2858363          1          2
+  w3CVangina |      2,285    1.100656    .3009391          1          2
+     w3CVcad |      2,285    1.042888    .2026498          1          2
+-------------+---------------------------------------------------------
+     w3CVchf |      2,285    1.034573    .1827364          1          2
+      w3CVmi |      2,285    1.039387    .1945572          1          2
+     w3dxHTN |      2,293    1.580898    .4935197          1          2
+w3dxDiabetes |      2,314    1.589023    .8128245          1          3
+       w3CES |      2,254    15.81233    11.65942          0         56
+-------------+---------------------------------------------------------
+w3hei2010_~e |      2,140     46.2576    12.05283   16.62035   98.33624
+ w3Energy_d1 |      2,225    1908.897    962.6238          0    7894.61
+ w3Energy_d2 |      2,167    2138.512    1040.939      8.213   8551.992
+w3rxCholes~a |      2,279    1.201843    .4014637          1          2
+w3allostat~d |      2,118    2.022663    1.285601          0          7
+
+. 
+. save, replace
+file Wave3_HANDLSdata.dta saved
+
+. 
+. **STEP 2C: WAVE 4 DATA: Add w4 stubs**
+. 
+. use 2026-01-16_gdf_nfl
+
+. keep if HNDwave==4
+(6,188 observations deleted)
+
+. save 2026-01-16_gdf_nfl_wave4,replace
+file 2026-01-16_gdf_nfl_wave4.dta saved
+
+. 
+. 
+. use 2026-01-16_gdf_nfl_wave4, clear
+
+. 
+. describe 
+
+Contains data from 2026-01-16_gdf_nfl_wave4.dta
+ Observations:         2,171                  
+    Variables:            66                  18 Jan 2026 17:23
+----------------------------------------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------------------------------------------------------------
+HNDID           double  %12.0g                
+HNDwave         byte    %8.0g                 
+Sex             byte    %8.0g      Sex        
+Race            byte    %8.0g      Race       
+PovStat         byte    %8.0g      PovStat    
+EducationYr     byte    %8.0g                 
+EducationHS     byte    %8.0g      EducationHS
+                                              
+WRATlett        byte    %8.0g                 
+WRATword        byte    %8.0g                 
+WRATtotal       byte    %8.0g                 
+WRATgrade       byte    %8.0g      WRATgrade
+                                              
+DOV             long    %tdD_m_Y              
+Age             double  %12.0g                
+SF01            byte    %8.0g      SF01       
+NFL             double  %12.0g                
+Plate           byte    %8.0g                 
+PSQC7           byte    %8.0g                 
+PSQC6           byte    %8.0g                 
+PSQC5           byte    %8.0g                 
+PSQC3           byte    %8.0g                 
+PSQC2           byte    %8.0g                 
+PSQC1           byte    %8.0g                 
+PSQglobal       byte    %8.0g                 
+PSQIsleepDur    byte    %8.0g                 
+PSQIsleepDis    byte    %8.0g                 
+PSQIsleepLat    byte    %8.0g                 
+PSQIdysfunc     byte    %8.0g                 
+PSQIsleepEffic  byte    %8.0g                 
+PSQIsleepQual   byte    %8.0g                 
+PSQIsleepMeds   byte    %8.0g                 
+PSQItotal       byte    %8.0g                 
+PSQItotCat      byte    %8.0g      PSQItotCat
+                                              
+BMI             double  %12.0g                
+BPsitRsys       int     %8.0g                 
+BPsitRdia       int     %8.0g                 
+BPsitLsys       int     %8.0g                 
+BPsitLdia       int     %8.0g                 
+Albumin         double  %12.0g                
+CRP             double  %12.0g                
+HDL             int     %8.0g                 
+Chol            int     %8.0g                 
+HgbA1C          double  %12.0g                
+Fasting         byte    %8.0g      Fasting    
+RDW             double  %12.0g                
+Folate          double  %12.0g                
+B12             int     %8.0g                 
+VitDtotal25OHd3 double  %12.0g                
+CigaretteCurr   byte    %8.0g      CigaretteCurr
+                                              
+CokeCurr        byte    %8.0g      CokeCurr   
+MarijCurr       byte    %8.0g      MarijCurr
+                                              
+OpiateCurr      byte    %8.0g      OpiateCurr
+                                              
+CVhighChol      byte    %8.0g      CVhighChol
+                                              
+CVaFib          byte    %8.0g      CVaFib     
+CVangina        byte    %8.0g      CVangina   
+CVcad           byte    %8.0g      CVcad      
+CVchf           byte    %8.0g      CVchf      
+CVmi            byte    %8.0g      CVmi       
+dxHTN           byte    %8.0g      dxHTN      
+dxDiabetes      byte    %8.0g      dxDiabetes
+                                              
+CES             byte    %8.0g                 
+hei2010_total~e double  %12.0g                
+Energy_d1       double  %12.0g                
+Energy_d2       double  %12.0g                
+rxCholesterol~a byte    %8.0g      rxCholesterolemia
+                                              
+GDF_conc        double  %12.0g                
+allostatic_load byte    %8.0g                 
+----------------------------------------------------------------------------------------------------------------------------------------
+Sorted by: HNDID
+
+. summarize
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       HNDID |      2,171    8.16e+09    4.24e+07   8.03e+09   8.22e+09
+     HNDwave |      2,171           4           0          4          4
+         Sex |      2,171    1.413634    .4925979          1          2
+        Race |      2,171    1.610778    .4876861          1          2
+     PovStat |      2,171    1.405343    .4910714          1          2
+-------------+---------------------------------------------------------
+ EducationYr |      2,140    12.15888    2.523752          1         20
+ EducationHS |      2,140    1.675701    .4682218          1          2
+    WRATlett |      2,130    14.98028      .33657          3         15
+    WRATword |      2,130    26.93333    8.075865          0         42
+   WRATtotal |      2,130    41.91362    8.137155          7         57
+-------------+---------------------------------------------------------
+   WRATgrade |      2,130    4.803756    1.946679          1          7
+         DOV |      2,171    20296.21    386.8445      19628      21048
+         Age |      2,171    56.60129     9.10942       36.4       76.9
+        SF01 |      2,129    3.060592     .930676          1          5
+         NFL |        707    12.65541    11.61934   1.124067   171.0946
+-------------+---------------------------------------------------------
+       Plate |        707    16.59547    9.279597          1         33
+       PSQC7 |          0
+       PSQC6 |          0
+       PSQC5 |          0
+       PSQC3 |          0
+-------------+---------------------------------------------------------
+       PSQC2 |          0
+       PSQC1 |          0
+   PSQglobal |          0
+PSQIsleepDur |      1,916    1.305846     1.15593          0          3
+PSQIsleepDis |      1,919    1.331423    .6324618          0          3
+-------------+---------------------------------------------------------
+PSQIsleepLat |      1,914    1.302508    1.273365          0          3
+ PSQIdysfunc |      1,915    .7091384    .9897569          0          3
+PSQIsleepE~c |      1,906     1.13064     1.21592          0          3
+PSQIsleepQ~l |      1,919    1.249609    .9669829          0          3
+PSQIsleepM~s |      1,916    .5715031     1.08808          0          3
+-------------+---------------------------------------------------------
+   PSQItotal |      1,898    7.588514    4.399144          0         20
+  PSQItotCat |      1,898    1.367229    .4821766          1          2
+         BMI |      2,142    30.86928    7.952211       13.8       76.5
+   BPsitRsys |      2,113    118.6602    17.79255         80        204
+   BPsitRdia |      2,112    65.94934    9.811911         40        118
+-------------+---------------------------------------------------------
+   BPsitLsys |      2,115     119.079    17.86099         72        208
+   BPsitLdia |      2,115    67.28747    9.948667         40        120
+     Albumin |      2,086      4.2535    .3457376        2.2        5.4
+         CRP |      2,082    5.310447    9.392764        .15        125
+         HDL |      2,085    57.31175    19.81095         14        199
+-------------+---------------------------------------------------------
+        Chol |      2,087     187.966    43.12726         58        409
+      HgbA1C |      2,075    6.212386    1.351279        3.8       19.4
+     Fasting |      2,099     1.92425    .2646613          1          2
+         RDW |      2,024      14.696    1.617801       11.9         28
+      Folate |      2,084    16.24117    6.643767        1.6         25
+-------------+---------------------------------------------------------
+         B12 |      2,084    536.8148    298.4286        101       2100
+VitDtotal2~3 |      2,085    23.02604    13.18649        3.9         89
+CigaretteC~r |      2,013    1.562345    .4962212          1          2
+    CokeCurr |      1,852    1.968683    .1742214          1          2
+   MarijCurr |      1,900    1.841579    .3652315          1          2
+-------------+---------------------------------------------------------
+  OpiateCurr |      1,804    1.972284     .164204          1          2
+  CVhighChol |      2,107    1.449454    .4975566          1          2
+      CVaFib |      2,107     1.10916    .3119138          1          2
+    CVangina |      2,107    1.113906    .3177725          1          2
+       CVcad |      2,107    1.059801    .2371734          1          2
+-------------+---------------------------------------------------------
+       CVchf |      2,107     1.04841    .2146821          1          2
+        CVmi |      2,107     1.05458    .2272125          1          2
+       dxHTN |      2,153    1.648398    .4775815          1          2
+  dxDiabetes |      2,162    1.650786    .8461863          1          3
+         CES |      2,007    13.79771    10.87457          0         57
+-------------+---------------------------------------------------------
+hei2010_to~e |      2,066    48.68347    12.09708   14.40958   90.44823
+   Energy_d1 |      2,108    1884.666     941.798    183.219   9144.923
+   Energy_d2 |      2,077    2048.778    991.6392      237.9    11212.2
+rxCholeste~a |      2,151    1.257555     .437389          1          2
+    GDF_conc |          0
+-------------+---------------------------------------------------------
+allostatic~d |      2,020    1.994554    1.220378          0          6
+
+. 
+. capture rename HNDid HNDID
+
+. sort HNDID
+
+. 
+. capture drop dup
+
+. duplicates tag HNDID, gen(dup)
+
+Duplicates in terms of HNDID
+
+. tab dup
+
+        dup |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      2,171      100.00      100.00
+------------+-----------------------------------
+      Total |      2,171      100.00
+
+. 
+. keep if dup==0
+(0 observations deleted)
+
+. 
+. save 2026-01-16_gdf_nfl_wave4undup,replace
+file 2026-01-16_gdf_nfl_wave4undup.dta saved
+
+. 
+. capture rename w4* *
+
+. 
+. save, replace
+file 2026-01-16_gdf_nfl_wave4undup.dta saved
+
+. 
+. 
+. addstub EducationYr EducationHS WRATlett WRATword WRATtotal WRATgrade DOV Age SF01 NFL Plate PSQIsleepDur PSQIsleepDis PSQIsleepLat PS
+> QIdysfunc PSQIsleepEffic PSQIsleepQual PSQIsleepMeds PSQItotal PSQItotCat BMI BPsitRsys BPsitRdia BPsitLsys BPsitLdia Albumin CRP HDL 
+> Chol HgbA1C Fasting RDW Folate B12 VitDtotal25OHd3 CigaretteCurr CokeCurr MarijCurr OpiateCurr CVhighChol CVaFib CVangina CVcad CVchf 
+> CVmi dxHTN dxDiabetes CES hei2010_total_score Energy_d1 Energy_d2 rxCholesterolemia allostatic_load, stub(w4)
+
+. 
+. 
+. 
+. 
+. 
+. save Wave4_HANDLSdata, replace
+file Wave4_HANDLSdata.dta saved
+
+. 
+. su w4*
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+w4Educatio~r |      2,140    12.15888    2.523752          1         20
+w4Educatio~S |      2,140    1.675701    .4682218          1          2
+  w4WRATlett |      2,130    14.98028      .33657          3         15
+  w4WRATword |      2,130    26.93333    8.075865          0         42
+ w4WRATtotal |      2,130    41.91362    8.137155          7         57
+-------------+---------------------------------------------------------
+ w4WRATgrade |      2,130    4.803756    1.946679          1          7
+       w4DOV |      2,171    20296.21    386.8445      19628      21048
+       w4Age |      2,171    56.60129     9.10942       36.4       76.9
+      w4SF01 |      2,129    3.060592     .930676          1          5
+       w4NFL |        707    12.65541    11.61934   1.124067   171.0946
+-------------+---------------------------------------------------------
+     w4Plate |        707    16.59547    9.279597          1         33
+w4PSQIslee~r |      1,916    1.305846     1.15593          0          3
+w4PSQIsle~is |      1,919    1.331423    .6324618          0          3
+w4PSQIslee~t |      1,914    1.302508    1.273365          0          3
+w4PSQIdysf~c |      1,915    .7091384    .9897569          0          3
+-------------+---------------------------------------------------------
+w4PSQIslee~c |      1,906     1.13064     1.21592          0          3
+w4PSQIslee~l |      1,919    1.249609    .9669829          0          3
+w4PSQIsle~ds |      1,916    .5715031     1.08808          0          3
+ w4PSQItotal |      1,898    7.588514    4.399144          0         20
+w4PSQItotCat |      1,898    1.367229    .4821766          1          2
+-------------+---------------------------------------------------------
+       w4BMI |      2,142    30.86928    7.952211       13.8       76.5
+ w4BPsitRsys |      2,113    118.6602    17.79255         80        204
+ w4BPsitRdia |      2,112    65.94934    9.811911         40        118
+ w4BPsitLsys |      2,115     119.079    17.86099         72        208
+ w4BPsitLdia |      2,115    67.28747    9.948667         40        120
+-------------+---------------------------------------------------------
+   w4Albumin |      2,086      4.2535    .3457376        2.2        5.4
+       w4CRP |      2,082    5.310447    9.392764        .15        125
+       w4HDL |      2,085    57.31175    19.81095         14        199
+      w4Chol |      2,087     187.966    43.12726         58        409
+    w4HgbA1C |      2,075    6.212386    1.351279        3.8       19.4
+-------------+---------------------------------------------------------
+   w4Fasting |      2,099     1.92425    .2646613          1          2
+       w4RDW |      2,024      14.696    1.617801       11.9         28
+    w4Folate |      2,084    16.24117    6.643767        1.6         25
+       w4B12 |      2,084    536.8148    298.4286        101       2100
+w4VitDtota~3 |      2,085    23.02604    13.18649        3.9         89
+-------------+---------------------------------------------------------
+w4Cigarett~r |      2,013    1.562345    .4962212          1          2
+  w4CokeCurr |      1,852    1.968683    .1742214          1          2
+ w4MarijCurr |      1,900    1.841579    .3652315          1          2
+w4OpiateCurr |      1,804    1.972284     .164204          1          2
+w4CVhighChol |      2,107    1.449454    .4975566          1          2
+-------------+---------------------------------------------------------
+    w4CVaFib |      2,107     1.10916    .3119138          1          2
+  w4CVangina |      2,107    1.113906    .3177725          1          2
+     w4CVcad |      2,107    1.059801    .2371734          1          2
+     w4CVchf |      2,107     1.04841    .2146821          1          2
+      w4CVmi |      2,107     1.05458    .2272125          1          2
+-------------+---------------------------------------------------------
+     w4dxHTN |      2,153    1.648398    .4775815          1          2
+w4dxDiabetes |      2,162    1.650786    .8461863          1          3
+       w4CES |      2,007    13.79771    10.87457          0         57
+w4hei2010_~e |      2,066    48.68347    12.09708   14.40958   90.44823
+ w4Energy_d1 |      2,108    1884.666     941.798    183.219   9144.923
+-------------+---------------------------------------------------------
+ w4Energy_d2 |      2,077    2048.778    991.6392      237.9    11212.2
+w4rxCholes~a |      2,151    1.257555     .437389          1          2
+w4allostat~d |      2,020    1.994554    1.220378          0          6
+
+. 
+. save, replace
+file Wave4_HANDLSdata.dta saved
+
+. 
+. 
+. 
+. capture log close

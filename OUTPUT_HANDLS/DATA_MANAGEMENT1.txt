@@ -1,0 +1,790 @@
+
+. 
+. 
+. //STEP 2: NFL DATASET MANAGEMENT//
+. 
+. use 2026-01-16_gdf_nfl,clear
+
+. 
+. tab HNDwave
+
+    HNDwave |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      3,720       44.50       44.50
+          3 |      2,468       29.53       74.03
+          4 |      2,171       25.97      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. 
+. **2A: Rename variables**
+. 
+. capture rename HNDid HNDID
+
+. 
+. save, replace
+file 2026-01-16_gdf_nfl.dta saved
+
+. 
+. destring HNDwave, replace
+HNDwave already numeric; no replace
+
+. 
+. capture rename DilCorAvgConc NFL
+
+. 
+. save, replace
+file 2026-01-16_gdf_nfl.dta saved
+
+. 
+. **2B: Create wide NFL variables for each wave**
+. 
+. use 2026-01-16_gdf_nfl,clear
+
+. save NFL_DATAW1W3W4,replace
+file NFL_DATAW1W3W4.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4,clear
+
+. keep if HNDwave==1
+(4,639 observations deleted)
+
+. capture rename NFL NFLw1
+
+. save NFL_DATAW1, replace
+file NFL_DATAW1.dta saved
+
+. 
+. 
+. 
+. use NFL_DATAW1W3W4,clear
+
+. keep if HNDwave==3
+(5,891 observations deleted)
+
+. capture rename NFL NFLw3
+
+. save NFL_DATAW3, replace
+file NFL_DATAW3.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4,clear
+
+. keep if HNDwave==4
+(6,188 observations deleted)
+
+. capture rename NFL NFLw4
+
+. save NFL_DATAW4, replace
+file NFL_DATAW4.dta saved
+
+. 
+. 
+. 
+. **2C: Merge wave-specific wide NFL variables with long dataset**
+. 
+. use NFL_DATAW1W3W4,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4.dta saved
+
+. 
+. 
+. use NFL_DATAW1,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1.dta saved
+
+. 
+. 
+. 
+. use NFL_DATAW3,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW3.dta saved
+
+. 
+. 
+. use NFL_DATAW4,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW4.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4,clear
+
+. merge HNDID using NFL_DATAW1
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          3 |      8,359      100.00      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save NFL_DATAW1W3W4_merge,replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. merge HNDID using NFL_DATAW3
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      1,482       17.73       17.73
+          3 |      6,877       82.27      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. merge HNDID using NFL_DATAW4
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+(label rxCholesterolemia already defined)
+(label dxDiabetes already defined)
+(label dxHTN already defined)
+(label CVmi already defined)
+(label CVchf already defined)
+(label CVcad already defined)
+(label CVangina already defined)
+(label CVaFib already defined)
+(label CVhighChol already defined)
+(label OpiateCurr already defined)
+(label MarijCurr already defined)
+(label CokeCurr already defined)
+(label CigaretteCurr already defined)
+(label Fasting already defined)
+(label PSQItotCat already defined)
+(label SF01 already defined)
+(label WRATgrade already defined)
+(label EducationHS already defined)
+(label PovStat already defined)
+(label Race already defined)
+(label Sex already defined)
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      2,076       24.84       24.84
+          3 |      6,283       75.16      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. **2D: Loge transform NFL long and wide variables***
+. 
+. capture drop LnNFL
+
+. gen LnNFL=ln(NFL)
+(6,249 missing values generated)
+
+. su LnNFL
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       LnNFL |      2,110    2.166564    .5701558  -.1807307   5.371432
+
+. histogram LnNFL
+(bin=33, start=-.18073075, width=.16824737)
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. capture drop LnNFLw1
+
+. gen LnNFLw1=ln(NFLw1)
+(6,301 missing values generated)
+
+. su LnNFLw1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     LnNFLw1 |      2,058    1.979021    .5067867   .2497199   4.355302
+
+. histogram LnNFLw1
+(bin=33, start=.24971992, width=.12441157)
+
+. save,replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture drop LnNFLw3
+
+. gen LnNFLw3=ln(NFLw3)
+(6,245 missing values generated)
+
+. su LnNFLw3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     LnNFLw3 |      2,114    2.170389    .5670547  -.1807307   5.371432
+
+. histogram LnNFLw3
+(bin=33, start=-.18073075, width=.16824737)
+
+. save,replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture drop LnNFLw4
+
+. gen LnNFLw4=ln(NFLw4)
+(6,250 missing values generated)
+
+. su LnNFLw4
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     LnNFLw4 |      2,109    2.342067    .5747859    .116953   5.142217
+
+. histogram LnNFLw4
+(bin=33, start=.11695305, width=.15228072)
+
+. save,replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. 
+. **2E: WIDE AGE variables, EMPIRICAL BAYES ESTIMATOR FOR ANNUAL RATE OF CHANGE IN LnNFL: MODEL with baseline age, sex, Race and Poverty
+>  status**
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. 
+. keep if HNDwave==1
+(4,639 observations deleted)
+
+. keep HNDID Age
+
+. rename Age Agew1NFL
+
+. save Agew1NFL, replace
+file Agew1NFL.dta saved
+
+. sort HNDID
+
+. save, replace
+file Agew1NFL.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. 
+. keep if HNDwave==3
+(5,891 observations deleted)
+
+. keep HNDID Age
+
+. rename Age Agew3NFL
+
+. save Agew3NFL, replace
+file Agew3NFL.dta saved
+
+. sort HNDID
+
+. save, replace
+file Agew3NFL.dta saved
+
+. 
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. 
+. keep if HNDwave==4
+(6,188 observations deleted)
+
+. keep HNDID Age
+
+. rename Age Agew4NFL
+
+. save Agew4NFL, replace
+file Agew4NFL.dta saved
+
+. sort HNDID
+
+. save, replace
+file Agew4NFL.dta saved
+
+. 
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. merge HNDID using Agew1NFL
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          3 |      8,359      100.00      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. su Agew1NFL,det
+
+                          Agew1NFL
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         30.6           29.8
+ 5%         32.7             30
+10%         35.1             30       Obs               8,359
+25%         40.8             30       Sum of wgt.       8,359
+
+50%         48.6                      Mean           48.19468
+                        Largest       Std. dev.      9.164021
+75%         55.6             66
+90%         60.6           66.2       Variance       83.97928
+95%         62.8           66.2       Skewness      -.0957825
+99%         64.7           66.2       Kurtosis       2.053884
+
+. histogram Agew1NFL
+(bin=39, start=29.8, width=.93333333)
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. merge HNDID using Agew3NFL
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      1,482       17.73       17.73
+          3 |      6,877       82.27      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. su Agew3NFL,det
+
+                          Agew3NFL
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         35.2           32.9
+ 5%         37.8           32.9
+10%         40.2           32.9       Obs               6,877
+25%         45.9           33.1       Sum of wgt.       6,877
+
+50%         53.1                      Mean           52.90254
+                        Largest       Std. dev.       8.99084
+75%         60.2           70.8
+90%         65.1             73       Variance       80.83521
+95%         67.2             73       Skewness      -.0970062
+99%         69.6             73       Kurtosis        2.12596
+
+. histogram Agew3NFL
+(bin=38, start=32.9, width=1.0552632)
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. merge HNDID using Agew4NFL
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |      2,076       24.84       24.84
+          3 |      6,283       75.16      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. su Agew4NFL,det
+
+                          Agew4NFL
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         38.5           36.4
+ 5%         41.4           36.4
+10%         44.1           36.4       Obs               6,283
+25%         49.6           36.6       Sum of wgt.       6,283
+
+50%         56.9                      Mean           56.65283
+                        Largest       Std. dev.      9.080778
+75%         63.8             76
+90%         68.8           76.9       Variance       82.46052
+95%         71.4           76.9       Skewness      -.0764488
+99%         73.6           76.9       Kurtosis       2.149147
+
+. histogram Agew4NFL
+(bin=37, start=36.4, width=1.0945946)
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture drop timew1w3w4
+
+. gen timew1w3w4=Age-Agew1NFL
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture drop Agew1NFLcenter
+
+. gen Agew1NFLcenter=Agew1NFL-50
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. xtmixed LnNFL timew1w3w4 || HNDID: timew1w3w4
+
+Performing EM optimization: 
+
+Performing gradient-based optimization: 
+
+Iteration 0:  Log likelihood =  -1214.664  
+Iteration 1:  Log likelihood = -1213.1247  
+Iteration 2:  Log likelihood =   -1213.12  
+Iteration 3:  Log likelihood =   -1213.12  
+
+Computing standard errors:
+
+Mixed-effects ML regression                          Number of obs    =  2,110
+Group variable: HNDID                                Number of groups =    731
+                                                     Obs per group:
+                                                                  min =      1
+                                                                  avg =    2.9
+                                                                  max =      3
+                                                     Wald chi2(1)     = 471.34
+Log likelihood =   -1213.12                          Prob > chi2      = 0.0000
+
+--------------------------------------------------------------------------------
+         LnNFL | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+---------------+----------------------------------------------------------------
+    timew1w3w4 |   .0473735   .0021821    21.71   0.000     .0430967    .0516502
+         _cons |   1.973383   .0195567   100.91   0.000     1.935052    2.011713
+--------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------
+  Random-effects parameters  |   Estimate   Std. err.     [95% conf. interval]
+-----------------------------+------------------------------------------------
+HNDID: Independent           |
+              sd(timew1w3w4) |   .0245149   .0035225      .0184979     .032489
+                   sd(_cons) |   .4500911   .0142584       .422995    .4789229
+-----------------------------+------------------------------------------------
+                sd(Residual) |   .2886297   .0067095      .2757744    .3020842
+------------------------------------------------------------------------------
+LR test vs. linear model: chi2(2) = 1047.49               Prob > chi2 = 0.0000
+
+Note: LR test is conservative and provided only for reference.
+
+. 
+. 
+. 
+. capture drop e_TIMELnNFL e_consLnNFL
+
+. predict  e_TIMELnNFL e_consLnNFL, reffects level(HNDID)
+(6,192 missing values generated)
+(6,192 missing values generated)
+
+. 
+. estat ic
+
+Akaike's information criterion and Bayesian information criterion
+
+-----------------------------------------------------------------------------
+       Model |          N   ll(null)  ll(model)      df        AIC        BIC
+-------------+---------------------------------------------------------------
+           . |      2,110          .   -1213.12       5    2436.24   2464.512
+-----------------------------------------------------------------------------
+Note: BIC uses N = number of observations. See [R] IC note.
+
+. 
+. ***bayes0: empirical bayes estimator of level-1 intercept**
+. 
+. capture drop bayes0LnNFL
+
+. gen bayes0LnNFL=      1.978816   + e_consLnNFL
+(6,192 missing values generated)
+
+. 
+. corr bayes0LnNFL LnNFLw1 if HNDwave==1
+(obs=694)
+
+             | bayes0~L  LnNFLw1
+-------------+------------------
+ bayes0LnNFL |   1.0000
+     LnNFLw1 |   0.9126   1.0000
+
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. ***bayes1: empirical bayes estimator of level-1 coefficient**
+. 
+. capture drop bayes1LnNFL
+
+. gen bayes1LnNFL=     .0477386  + e_TIMELnNFL
+(6,192 missing values generated)
+
+. 
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture drop deltaLnNFLw1w4
+
+. gen deltaLnNFLw1w4=(LnNFLw4-LnNFLw1)/(Agew4NFL-Agew1NFL)
+(6,351 missing values generated)
+
+. 
+. corr deltaLnNFLw1w4 bayes1LnNFL
+(obs=2,008)
+
+             | deltaL~4 bayes1~L
+-------------+------------------
+deltaLnNFL~4 |   1.0000
+ bayes1LnNFL |   0.9001   1.0000
+
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. 
+. capture drop deltaLnNFLw1w3
+
+. gen deltaLnNFLw1w3=(LnNFLw3-LnNFLw1)/(Agew3NFL-Agew1NFL)
+(6,349 missing values generated)
+
+. 
+. corr deltaLnNFLw1w3 bayes1LnNFL
+(obs=2,010)
+
+             | deltaL~3 bayes1~L
+-------------+------------------
+deltaLnNFL~3 |   1.0000
+ bayes1LnNFL |   0.5318   1.0000
+
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. 
+. capture drop deltaLnNFLw3w4
+
+. gen deltaLnNFLw3w4=(LnNFLw4-LnNFLw3)/(Agew4NFL-Agew3NFL)
+(6,298 missing values generated)
+
+. 
+. corr deltaLnNFLw3w4 bayes1LnNFL
+(obs=2,061)
+
+             | delt~3w4 bayes1~L
+-------------+------------------
+deltaLnN~3w4 |   1.0000
+ bayes1LnNFL |   0.3573   1.0000
+
+
+. 
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. keep HNDID bayes*
+
+. save bayesLnNFL, replace
+file bayesLnNFL.dta saved
+
+. 
+. collapse (mean) bayes*, by(HNDID)
+
+. 
+. save bayesLnNFLcollapse,replace
+file bayesLnNFLcollapse.dta saved
+
+. sort HNDID
+
+. capture rename bayes* w1w3w4bayes*
+
+. save, replace
+file bayesLnNFLcollapse.dta saved
+
+. 
+. 
+. use NFL_DATAW1W3W4_merge,clear
+
+. sort HNDID
+
+. capture drop _merge
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. merge HNDID using bayesLnNFLcollapse
+(you are using old merge syntax; see [D] merge for new syntax)
+variable HNDID does not uniquely identify observations in the master data
+
+. tab _merge
+
+     _merge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          3 |      8,359      100.00      100.00
+------------+-----------------------------------
+      Total |      8,359      100.00
+
+. capture drop _merge
+
+. sort HNDID
+
+. save, replace
+file NFL_DATAW1W3W4_merge.dta saved
+
+. 
+. 
+. capture log close
