@@ -1,0 +1,1365 @@
+
+. 
+. 
+. **********************************TABLE 3: INTERACTIONS***********************************
+. 
+. use finaldata_imputed_FINAL,clear
+
+. 
+. 
+. ***ABOVE VS. BELOW MEDIAN PROTEOMIC MODERATORS**********
+. capture drop *_abovemedian
+
+. 
+. 
+. foreach x of varlist LnpNfL LnpGDF_15 LnpGFAP LnpAbeta42 LnpAB42_40_ratio Lnpptau181 LnpuPAR {
+  2. xtile `x'_abovemedian=`x' if sample_final==1,nq(2)      
+  3.         
+. }
+
+. 
+. **Z-SCORING OF PLASMA PROTEINS FOR INTERACTIONS AND FOR NFL OUTCOME**********
+. capture drop zLn*
+
+. 
+. foreach x of varlist LnpNfL LnpGDF_15 LnpGFAP LnpAbeta42 LnpAB42_40_ratio Lnpptau181 LnpuPAR {
+  2. mi passive: egen z`x'=std(`x') if sample_final==1       
+  3.         
+. }
+(passive variables zLnpNfL zLnpGDF_15 zLnpGFAP zLnpAbeta42 zLnpAB42_40_ratio zLnpptau181 zLnpuPAR unregistered because not in m=0)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+m=0:
+(40,220 missing values generated)
+m=1:
+(40,220 missing values generated)
+m=2:
+(40,220 missing values generated)
+m=3:
+(40,220 missing values generated)
+m=4:
+(40,220 missing values generated)
+m=5:
+(40,220 missing values generated)
+
+. 
+. 
+. su z*
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  zcesd_2016 |     20,052    2.16e-09           1  -.7013692   3.375111
+zsleep_com~e |     20,058    8.04e-09           1  -1.276012   2.434107
+     zLnpNfL |     20,058    3.06e-10    .9998753  -4.088408   2.329825
+  zLnpGDF_15 |     20,058    4.71e-10    .9998753  -3.668695   2.439553
+    zLnpGFAP |     20,058   -6.20e-10    .9998753  -3.835947     2.1474
+-------------+---------------------------------------------------------
+ zLnpAbeta42 |     20,058    1.81e-09    .9998753  -5.678937   2.002863
+zLnpAB42_4~o |     20,058    1.35e-10    .9998753  -3.567591   2.263101
+ zLnpptau181 |     20,058   -3.13e-10    .9998753  -6.512644   1.994355
+    zLnpuPAR |     20,058   -5.41e-10    .9998753   -4.73916   2.530412
+
+. tab1 *_abovemedian
+
+-> tabulation of LnpNfL_abovemedian  
+
+2 quantiles |
+ of LnpNfL  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,074       50.22       50.22
+          2 |      9,984       49.78      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of LnpGDF_15_abovemedian  
+
+2 quantiles |
+         of |
+ LnpGDF_15  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,032       50.01       50.01
+          2 |     10,026       49.99      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of LnpGFAP_abovemedian  
+
+2 quantiles |
+of LnpGFAP  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,056       50.13       50.13
+          2 |     10,002       49.87      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of LnpAbeta42_abovemedian  
+
+2 quantiles |
+         of |
+LnpAbeta42  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,032       50.01       50.01
+          2 |     10,026       49.99      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of LnpAB42_40_ratio_abovemedian  
+
+2 quantiles |
+         of |
+LnpAB42_40_ |
+     ratio  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,032       50.01       50.01
+          2 |     10,026       49.99      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of Lnpptau181_abovemedian  
+
+2 quantiles |
+         of |
+Lnpptau181  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,032       50.01       50.01
+          2 |     10,026       49.99      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+-> tabulation of LnpuPAR_abovemedian  
+
+2 quantiles |
+of LnpuPAR  |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     10,032       50.01       50.01
+          2 |     10,026       49.99      100.00
+------------+-----------------------------------
+      Total |     20,058      100.00
+
+. 
+. **************************************INTERACTIONS**************************************
+. 
+. ******INTERACTION WITH GDF-15*******************
+. 
+. foreach y of varlist zLnpNfL zLnpGFAP zLnpAbeta42 zLnpAB42_40_ratio zLnpptau181 zLnpuPAR {
+  2. foreach x of varlist zsleep_composite daytimedysfunction insomnia_symptoms {
+  3.         
+.         mi estimate: svy, subpop(sample_final): reg `y' c.`x'##c.zLnpGDF_15 SEX AGE2016 NonWhite bmi_2016
+  4. }
+  5. }
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0029
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.01
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      401.62
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                        zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |   .0183947   .0189719     0.97   0.337    -.0196402    .0564296
+                     zLnpGDF_15 |   .2032584   .0228505     8.90   0.000     .1574478     .249069
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |   .0217911   .0141993     1.53   0.131    -.0066757    .0502578
+                                |
+                            SEX |   .0616225   .0263185     2.34   0.023     .0088592    .1143857
+                        AGE2016 |   .0590492   .0022548    26.19   0.000     .0545288    .0635696
+                       NonWhite |  -.1138541   .0396811    -2.87   0.006    -.1934067   -.0343015
+                       bmi_2016 |  -.0213339   .0029658    -7.19   0.000    -.0272799   -.0153879
+                          _cons |  -3.383892    .208505   -16.23   0.000    -3.801905    -2.96588
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0029
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.01
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      409.12
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                          zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |   .0202611   .0362414     0.56   0.578    -.0523955    .0929178
+                       zLnpGDF_15 |   .1822414   .0276405     6.59   0.000     .1268279     .237655
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |    .048152   .0313383     1.54   0.130    -.0146749    .1109789
+                                  |
+                              SEX |   .0642061   .0271147     2.37   0.021     .0098466    .1185655
+                          AGE2016 |   .0588747   .0022936    25.67   0.000     .0542766    .0634728
+                         NonWhite |  -.1132957   .0390618    -2.90   0.005    -.1916066   -.0349849
+                         bmi_2016 |  -.0211958   .0029583    -7.16   0.000    -.0271269   -.0152648
+                            _cons |  -3.388968   .2111442   -16.05   0.000    -3.812271   -2.965665
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0004
+                                               Largest FMI       =      0.0029
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.01
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      427.56
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+                         zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |   .0186739   .0368061     0.51   0.614    -.0551148    .0924626
+                      zLnpGDF_15 |   .1938642   .0224695     8.63   0.000     .1488176    .2389109
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |   .0299432   .0351313     0.85   0.398    -.0404878    .1003741
+                                 |
+                             SEX |   .0637368   .0274273     2.32   0.024     .0087507    .1187229
+                         AGE2016 |   .0588352    .002229    26.39   0.000     .0543664     .063304
+                        NonWhite |  -.1101702   .0395232    -2.79   0.007    -.1894061   -.0309343
+                        bmi_2016 |  -.0211684   .0029763    -7.11   0.000    -.0271356   -.0152013
+                           _cons |  -3.385316    .205965   -16.44   0.000    -3.798236   -2.972396
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0005
+                                               Largest FMI       =      0.0048
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.90
+                                                       avg       =       54.07
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      189.30
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                       zLnpGFAP | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |  -.0012582   .0184942    -0.07   0.946    -.0383354     .035819
+                     zLnpGDF_15 |  -.0129398   .0223405    -0.58   0.565    -.0577278    .0318482
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |   .0043769   .0183705     0.24   0.813    -.0324521    .0412059
+                                |
+                            SEX |   .3428228   .0380304     9.01   0.000     .2665797     .419066
+                        AGE2016 |   .0651025    .002333    27.91   0.000     .0604254    .0697796
+                       NonWhite |   .1264992   .0397424     3.18   0.002     .0468237    .2061747
+                       bmi_2016 |  -.0202786   .0030503    -6.65   0.000    -.0263943   -.0141629
+                          _cons |  -4.342452    .225446   -19.26   0.000    -4.794433   -3.890471
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0006
+                                               Largest FMI       =      0.0048
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.91
+                                                       avg       =       54.07
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      210.43
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                         zLnpGFAP | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |  -.0009155   .0341532    -0.03   0.979    -.0693857    .0675548
+                       zLnpGDF_15 |  -.0263846   .0282371    -0.93   0.354    -.0829943     .030225
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |   .0282552   .0383653     0.74   0.465    -.0486593    .1051696
+                                  |
+                              SEX |   .3428194   .0377574     9.08   0.000     .2671235    .4185152
+                          AGE2016 |   .0651068   .0023677    27.50   0.000     .0603601    .0698535
+                         NonWhite |   .1252769   .0390429     3.21   0.002     .0470039    .2035499
+                         bmi_2016 |  -.0202858    .003056    -6.64   0.000    -.0264129   -.0141587
+                            _cons |  -4.341407   .2266025   -19.16   0.000    -4.795706   -3.887108
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0005
+                                               Largest FMI       =      0.0047
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.91
+                                                       avg       =       54.07
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      194.41
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+                        zLnpGFAP | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |   .0167997   .0461808     0.36   0.717    -.0757833    .1093827
+                      zLnpGDF_15 |  -.0061861   .0245613    -0.25   0.802    -.0554264    .0430542
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |  -.0213051   .0433444    -0.49   0.625    -.1082015    .0655914
+                                 |
+                             SEX |    .340715   .0380357     8.96   0.000     .2644612    .4169687
+                         AGE2016 |   .0650131   .0023229    27.99   0.000     .0603562      .06967
+                        NonWhite |   .1262712   .0401185     3.15   0.003     .0458417    .2067006
+                        bmi_2016 |  -.0204208   .0030675    -6.66   0.000     -.026571   -.0142705
+                           _cons |  -4.333388   .2246389   -19.29   0.000     -4.78375   -3.883025
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0032
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.99
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       13.51
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                    zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |   .0408237   .0231273     1.77   0.083    -.0055418    .0871891
+                     zLnpGDF_15 |   .0220204   .0336143     0.66   0.515    -.0453693    .0894101
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |   .0108726   .0232177     0.47   0.641    -.0356741    .0574194
+                                |
+                            SEX |   .0332972   .0418506     0.80   0.430    -.0506046     .117199
+                        AGE2016 |   .0191575   .0033496     5.72   0.000     .0124422    .0258727
+                       NonWhite |   -.043126   .0533952    -0.81   0.423    -.1501724    .0639204
+                       bmi_2016 |  -.0092537   .0033631    -2.75   0.008    -.0159963   -.0025112
+                          _cons |  -1.039294   .2768223    -3.75   0.000     -1.59427   -.4843171
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0032
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.99
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       14.89
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                      zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |   .1117037   .0505945     2.21   0.032     .0102722    .2131351
+                       zLnpGDF_15 |   .0109683   .0380175     0.29   0.774     -.065249    .0871856
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |   .0268888    .036325     0.74   0.462    -.0459353    .0997129
+                                  |
+                              SEX |   .0359341   .0419624     0.86   0.396    -.0481918    .1200601
+                          AGE2016 |   .0194961   .0032347     6.03   0.000     .0130112    .0259809
+                         NonWhite |  -.0433894   .0536187    -0.81   0.422    -.1508839     .064105
+                         bmi_2016 |  -.0092862   .0033586    -2.76   0.008    -.0160197   -.0025526
+                            _cons |  -1.116975   .2784493    -4.01   0.000    -1.675213   -.5587366
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0029
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.01
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       14.23
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+                     zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |   .0625485   .0425944     1.47   0.148    -.0228444    .1479414
+                      zLnpGDF_15 |   .0184896   .0402662     0.46   0.648    -.0622357     .099215
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |   .0140844   .0504684     0.28   0.781    -.0870943    .1152631
+                                 |
+                             SEX |   .0387591   .0416425     0.93   0.356    -.0447256    .1222438
+                         AGE2016 |   .0188142   .0032636     5.76   0.000     .0122712    .0253571
+                        NonWhite |  -.0387707   .0537407    -0.72   0.474    -.1465096    .0689683
+                        bmi_2016 |  -.0090595   .0033894    -2.67   0.010    -.0158547   -.0022643
+                           _cons |  -1.053443   .2795621    -3.77   0.000    -1.613911   -.4929742
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0028
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.01
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        9.78
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+              zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |   .0343604   .0223102     1.54   0.129     -.010367    .0790878
+                     zLnpGDF_15 |  -.0493196   .0285856    -1.73   0.090    -.1066278    .0079886
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |   .0177525   .0166767     1.06   0.292    -.0156807    .0511858
+                                |
+                            SEX |   .0322315   .0429014     0.75   0.456     -.053777      .11824
+                        AGE2016 |  -.0061698   .0028338    -2.18   0.034     -.011851   -.0004886
+                       NonWhite |   .1598151   .0491189     3.25   0.002     .0613419    .2582883
+                       bmi_2016 |  -.0148203   .0034387    -4.31   0.000    -.0217144   -.0079262
+                          _cons |   .7639744   .2580208     2.96   0.005     .2466908    1.281258
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0027
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.02
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        8.92
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |   .0193498    .044551     0.43   0.666    -.0699658    .1086655
+                       zLnpGDF_15 |  -.0737611   .0300652    -2.45   0.017    -.1340357   -.0134864
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |   .0590775   .0320966     1.84   0.071    -.0052695    .1234245
+                                  |
+                              SEX |    .039439   .0417732     0.94   0.349    -.0443077    .1231857
+                          AGE2016 |  -.0064719   .0027874    -2.32   0.024      -.01206   -.0008837
+                         NonWhite |   .1612907   .0495098     3.26   0.002     .0620338    .2605477
+                         bmi_2016 |  -.0144653   .0034463    -4.20   0.000    -.0213746   -.0075559
+                            _cons |   .7533345   .2570916     2.93   0.005     .2379145    1.268755
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0025
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.03
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        7.98
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+               zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |   .0524146   .0421143     1.24   0.219    -.0320159    .1368452
+                      zLnpGDF_15 |  -.0483208    .029929    -1.61   0.112    -.1083224    .0116808
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |   .0011951   .0376988     0.03   0.975    -.0743833    .0767734
+                                 |
+                             SEX |   .0359953   .0419501     0.86   0.395     -.048106    .1200966
+                         AGE2016 |  -.0065835    .002848    -2.31   0.025    -.0122931    -.000874
+                        NonWhite |   .1641339   .0492095     3.34   0.002     .0654791    .2627888
+                        bmi_2016 |  -.0146742   .0035071    -4.18   0.000    -.0217055   -.0076429
+                           _cons |   .7630081   .2589933     2.95   0.005     .2437754    1.282241
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0007
+                                               Largest FMI       =      0.0060
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.83
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       76.68
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                    zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |  -.0080095    .023752    -0.34   0.737    -.0556273    .0396082
+                     zLnpGDF_15 |   .1435475   .0195707     7.33   0.000     .1043122    .1827827
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |   .0072759   .0162877     0.45   0.657    -.0253776    .0399294
+                                |
+                            SEX |  -.3490374    .042678    -8.18   0.000     -.434598   -.2634768
+                        AGE2016 |   .0343019   .0033256    10.31   0.000     .0276347    .0409691
+                       NonWhite |  -.1087433   .0425177    -2.56   0.013    -.1939825   -.0235041
+                       bmi_2016 |  -.0032038    .003449    -0.93   0.357    -.0101191    .0037114
+                          _cons |   -1.61467   .2555129    -6.32   0.000    -2.126935   -1.102405
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0007
+                                               Largest FMI       =      0.0060
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.83
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       69.21
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                      zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |   .0182356   .0419214     0.43   0.665    -.0658081    .1022793
+                       zLnpGDF_15 |    .125933   .0222794     5.65   0.000     .0812673    .1705988
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |   .0344568   .0298691     1.15   0.254    -.0254247    .0943382
+                                  |
+                              SEX |  -.3520916   .0429836    -8.19   0.000    -.4382649   -.2659184
+                          AGE2016 |   .0345038      .0033    10.46   0.000      .027888    .0411196
+                         NonWhite |  -.1115485   .0424939    -2.63   0.011    -.1967401   -.0263569
+                         bmi_2016 |  -.0033957   .0034321    -0.99   0.327    -.0102772    .0034857
+                            _cons |  -1.624658   .2575243    -6.31   0.000    -2.140954   -1.108361
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0008
+                                               Largest FMI       =      0.0060
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.83
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       86.47
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+                     zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |  -.0309379   .0514858    -0.60   0.550    -.1341564    .0722805
+                      zLnpGDF_15 |   .1356774   .0238025     5.70   0.000     .0879582    .1833966
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |   .0239421   .0397945     0.60   0.550    -.0558377    .1037219
+                                 |
+                             SEX |  -.3492057   .0423253    -8.25   0.000    -.4340591   -.2643522
+                         AGE2016 |   .0343719   .0032996    10.42   0.000     .0277568    .0409869
+                        NonWhite |  -.1083015   .0422071    -2.57   0.013    -.1929181    -.023685
+                        bmi_2016 |  -.0031047   .0034433    -0.90   0.371    -.0100086    .0037991
+                           _cons |  -1.612192   .2572167    -6.27   0.000    -2.127872   -1.096511
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0001
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.10
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      173.67
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                       zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+               zsleep_composite |   .0179688   .0194265     0.92   0.359    -.0209774    .0569149
+                     zLnpGDF_15 |   .4743128   .0242644    19.55   0.000     .4256676    .5229579
+                                |
+c.zsleep_composite#c.zLnpGDF_15 |  -.0038444   .0214095    -0.18   0.858    -.0467659    .0390771
+                                |
+                            SEX |   .2280052   .0332966     6.85   0.000     .1612524    .2947581
+                        AGE2016 |   .0132953   .0027575     4.82   0.000      .007767    .0188236
+                       NonWhite |   -.058878   .0532336    -1.11   0.274    -.1656004    .0478444
+                       bmi_2016 |   .0140104   .0035188     3.98   0.000     .0069558    .0210649
+                          _cons |  -1.673661   .2387672    -7.01   0.000    -2.152342   -1.194981
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0001
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.10
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      175.11
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+---------------------------------------------------------------------------------------------------
+                         zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+               daytimedysfunction |   .0315261   .0441478     0.71   0.478    -.0569811    .1200333
+                       zLnpGDF_15 |   .4855637   .0292555    16.60   0.000     .4269125    .5442148
+                                  |
+c.daytimedysfunction#c.zLnpGDF_15 |  -.0214167   .0352424    -0.61   0.546    -.0920703     .049237
+                                  |
+                              SEX |   .2303022    .032808     7.02   0.000      .164529    .2960754
+                          AGE2016 |   .0133457   .0027463     4.86   0.000     .0078399    .0188514
+                         NonWhite |   -.057284   .0528818    -1.08   0.284    -.1633011     .048733
+                         bmi_2016 |   .0140816   .0035458     3.97   0.000      .006973    .0211902
+                            _cons |  -1.698467   .2380792    -7.13   0.000    -2.175768   -1.221166
+---------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0001
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.10
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      177.05
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+--------------------------------------------------------------------------------------------------
+                        zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------+----------------------------------------------------------------
+               insomnia_symptoms |   .0052554   .0443481     0.12   0.906    -.0836533    .0941642
+                      zLnpGDF_15 |    .481414   .0293721    16.39   0.000     .4225291     .540299
+                                 |
+c.insomnia_symptoms#c.zLnpGDF_15 |  -.0150097   .0402471    -0.37   0.711    -.0956967    .0656774
+                                 |
+                             SEX |   .2322442   .0324738     7.15   0.000     .1671408    .2973475
+                         AGE2016 |   .0130792   .0027663     4.73   0.000     .0075333    .0186251
+                        NonWhite |  -.0573739   .0526593    -1.09   0.281    -.1629449    .0481971
+                        bmi_2016 |    .014196   .0035445     4.01   0.000     .0070899     .021302
+                           _cons |  -1.673606   .2393392    -6.99   0.000    -2.153433   -1.193778
+--------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+. 
+. 
+. **********INTERACTION WITH GFAP*****************
+. 
+. foreach y of varlist zLnpNfL zLnpGDF_15 zLnpAbeta42 zLnpAB42_40_ratio zLnpptau181 zLnpuPAR {
+  2. foreach x of varlist zsleep_composite daytimedysfunction insomnia_symptoms {
+  3.         
+.         mi estimate: svy, subpop(sample_final): reg `y' c.`x'##c.zLnpGFAP SEX AGE2016 NonWhite bmi_2016
+  4. }
+  5. }
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0034
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.98
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      554.66
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+                      zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0349837   .0189502     1.85   0.070    -.0030075    .0729748
+                     zLnpGFAP |   .3624972   .0166854    21.73   0.000     .3290464     .395948
+                              |
+c.zsleep_composite#c.zLnpGFAP |   .0050824   .0143005     0.36   0.724    -.0235872    .0337519
+                              |
+                          SEX |  -.1070742   .0225303    -4.75   0.000    -.1522429   -.0619055
+                      AGE2016 |   .0473124    .001673    28.28   0.000     .0439585    .0506663
+                     NonWhite |  -.1529228   .0373477    -4.09   0.000    -.2277972   -.0780485
+                     bmi_2016 |   -.009273   .0024698    -3.75   0.000    -.0142248   -.0043213
+                        _cons |  -2.676932   .1423007   -18.81   0.000    -2.962218   -2.391646
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0033
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.99
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      565.86
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                        zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |   .0311907   .0332478     0.94   0.352    -.0354644    .0978457
+                       zLnpGFAP |   .3679069   .0194487    18.92   0.000     .3289162    .4068976
+                                |
+c.daytimedysfunction#c.zLnpGFAP |  -.0113794   .0317669    -0.36   0.722    -.0750656    .0523067
+                                |
+                            SEX |  -.1016648   .0230776    -4.41   0.000    -.1479307    -.055399
+                        AGE2016 |   .0473282    .001721    27.50   0.000     .0438779    .0507785
+                       NonWhite |  -.1504707   .0368709    -4.08   0.000    -.2243892   -.0765521
+                       bmi_2016 |  -.0089345   .0024416    -3.66   0.001    -.0138296   -.0040393
+                          _cons |  -2.713035    .147183   -18.43   0.000    -3.008108   -2.417961
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0033
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.99
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      539.98
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+                       zLnpNfL | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   .0470464   .0335036     1.40   0.166    -.0201215    .1142143
+                      zLnpGFAP |   .3579219    .017594    20.34   0.000     .3226496    .3931943
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |   .0125841   .0320469     0.39   0.696    -.0516633    .0768315
+                               |
+                           SEX |   -.101803   .0232271    -4.38   0.000    -.1483686   -.0552374
+                       AGE2016 |   .0471404   .0017099    27.57   0.000     .0437124    .0505684
+                      NonWhite |  -.1500223   .0367817    -4.08   0.000     -.223762   -.0762825
+                      bmi_2016 |  -.0090516   .0024746    -3.66   0.001    -.0140129   -.0040903
+                         _cons |  -2.697688   .1430101   -18.86   0.000    -2.984396    -2.41098
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0018
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      176.42
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+                   zLnpGDF_15 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0773754   .0229067     3.38   0.001     .0314521    .1232986
+                     zLnpGFAP |  -.0141045   .0259051    -0.54   0.588     -.066039      .03783
+                              |
+c.zsleep_composite#c.zLnpGFAP |  -.0295039    .021234    -1.39   0.170    -.0720737    .0130659
+                              |
+                          SEX |  -.2048875   .0347732    -5.89   0.000    -.2746007   -.1351743
+                      AGE2016 |    .058655   .0027371    21.43   0.000     .0531677    .0641423
+                     NonWhite |   .0262119   .0366487     0.72   0.478    -.0472616    .0996854
+                     bmi_2016 |   .0221011   .0031644     6.98   0.000     .0157571     .028445
+                        _cons |  -4.280485   .2159222   -19.82   0.000    -4.713367   -3.847603
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      117.62
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                     zLnpGDF_15 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |   .0807767   .0409113     1.97   0.053    -.0012421    .1627955
+                       zLnpGFAP |  -.0170266   .0336356    -0.51   0.615     -.084459    .0504058
+                                |
+c.daytimedysfunction#c.zLnpGFAP |   .0042485   .0481085     0.09   0.930    -.0921992    .1006962
+                                |
+                            SEX |  -.1892634   .0351957    -5.38   0.000    -.2598236   -.1187033
+                        AGE2016 |   .0589097   .0027594    21.35   0.000     .0533776    .0644417
+                       NonWhite |   .0322862   .0373141     0.87   0.391    -.0425211    .1070936
+                       bmi_2016 |   .0229877   .0029852     7.70   0.000     .0170029    .0289725
+                          _cons |  -4.388374   .2150937   -20.40   0.000    -4.819595   -3.957153
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0001
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =      189.61
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+                    zLnpGDF_15 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   .1606314   .0463362     3.47   0.001     .0677368     .253526
+                      zLnpGFAP |   .0133063   .0270651     0.49   0.625    -.0409536    .0675663
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |  -.0860672   .0580914    -1.48   0.144    -.2025284     .030394
+                               |
+                           SEX |  -.1945352   .0348258    -5.59   0.000    -.2643537   -.1247167
+                       AGE2016 |   .0582803   .0027968    20.84   0.000     .0526734    .0638873
+                      NonWhite |   .0334216   .0376874     0.89   0.379    -.0421342    .1089775
+                      bmi_2016 |    .022153   .0031557     7.02   0.000     .0158264    .0284796
+                         _cons |  -4.329059    .219131   -19.76   0.000    -4.768374   -3.889745
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0034
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.98
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       46.65
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+                  zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0437902   .0214409     2.04   0.046     .0008056    .0867748
+                     zLnpGFAP |   .2954324   .0218894    13.50   0.000     .2515487    .3393162
+                              |
+c.zsleep_composite#c.zLnpGFAP |   .0078102   .0188468     0.41   0.680    -.0299738    .0455942
+                              |
+                          SEX |    -.07367   .0426609    -1.73   0.090    -.1591964    .0118563
+                      AGE2016 |   .0013544   .0029465     0.46   0.648    -.0045528    .0072616
+                     NonWhite |  -.0791154   .0534064    -1.48   0.144    -.1861843    .0279535
+                     bmi_2016 |   -.002651   .0034202    -0.78   0.442    -.0095081     .004206
+                        _cons |   .1387086   .2623022     0.53   0.599    -.3871565    .6645738
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0033
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.98
+                                                       avg       =       54.08
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       51.21
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                    zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |    .108095   .0482318     2.24   0.029     .0114002    .2047898
+                       zLnpGFAP |   .3103243   .0276394    11.23   0.000      .254913    .3657356
+                                |
+c.daytimedysfunction#c.zLnpGFAP |  -.0310774   .0402008    -0.77   0.443    -.1116716    .0495169
+                                |
+                            SEX |  -.0717636   .0429136    -1.67   0.100    -.1577965    .0142694
+                        AGE2016 |   .0017544   .0029086     0.60   0.549    -.0040768    .0075856
+                       NonWhite |  -.0793153   .0532255    -1.49   0.142    -.1860214    .0273908
+                       bmi_2016 |  -.0026346   .0034259    -0.77   0.445    -.0095032     .004234
+                          _cons |   .0561745    .262599     0.21   0.831    -.4702854    .5826344
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0031
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.00
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       45.76
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+                   zLnpAbeta42 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   .0683504   .0384727     1.78   0.081    -.0087794    .1454802
+                      zLnpGFAP |   .2704903   .0260334    10.39   0.000     .2182988    .3226819
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |   .0719811   .0397277     1.81   0.076    -.0076646    .1516269
+                               |
+                           SEX |  -.0668814   .0424623    -1.58   0.121    -.1520096    .0182468
+                       AGE2016 |   .0011723   .0028588     0.41   0.683    -.0045589    .0069036
+                      NonWhite |  -.0765214   .0527466    -1.45   0.153    -.1822673    .0292246
+                      bmi_2016 |  -.0023315   .0034371    -0.68   0.500    -.0092225    .0045596
+                         _cons |   .1058103   .2595272     0.41   0.685    -.4144912    .6261118
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0027
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.02
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        8.34
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+            zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0286272    .021364     1.34   0.186    -.0142033    .0714578
+                     zLnpGFAP |     .02686   .0270407     0.99   0.325     -.027351     .081071
+                              |
+c.zsleep_composite#c.zLnpGFAP |  -.0000632   .0159969    -0.00   0.997    -.0321338    .0320074
+                              |
+                          SEX |    .032188   .0451382     0.71   0.479    -.0583049    .1226808
+                      AGE2016 |  -.0108985   .0024829    -4.39   0.000    -.0158763   -.0059207
+                     NonWhite |   .1569136   .0486007     3.23   0.002     .0594791     .254348
+                     bmi_2016 |  -.0153516   .0034819    -4.41   0.000    -.0223324   -.0083708
+                        _cons |      1.099   .2218818     4.95   0.000     .6541696     1.54383
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0003
+                                               Largest FMI       =      0.0026
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.02
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        8.54
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+              zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |   .0033207   .0431874     0.08   0.939    -.0832612    .0899026
+                       zLnpGFAP |   .0459863   .0338999     1.36   0.181    -.0219761    .1139487
+                                |
+c.daytimedysfunction#c.zLnpGFAP |  -.0408468   .0452328    -0.90   0.371    -.1315292    .0498357
+                                |
+                            SEX |   .0373745   .0444476     0.84   0.404    -.0517337    .1264827
+                        AGE2016 |  -.0110285   .0024488    -4.50   0.000    -.0159378   -.0061192
+                       NonWhite |   .1588882   .0484114     3.28   0.002     .0618332    .2559432
+                       bmi_2016 |  -.0149488   .0034791    -4.30   0.000    -.0219238   -.0079738
+                          _cons |   1.083351   .2173551     4.98   0.000     .6475969    1.519106
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0025
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.03
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =        8.40
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+             zLnpAB42_40_ratio | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   .0484606   .0400722     1.21   0.232    -.0318759     .128797
+                      zLnpGFAP |   .0108991   .0317676     0.34   0.733    -.0527886    .0745867
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |   .0455956   .0431881     1.06   0.296    -.0409875    .1321787
+                               |
+                           SEX |   .0368393   .0439747     0.84   0.406    -.0513209    .1249994
+                       AGE2016 |  -.0110048   .0024867    -4.43   0.000    -.0159901   -.0060195
+                      NonWhite |   .1585854   .0484663     3.27   0.002     .0614205    .2557504
+                      bmi_2016 |  -.0151482   .0034947    -4.33   0.000    -.0221546   -.0081417
+                         _cons |   1.075375   .2168187     4.96   0.000     .6406953    1.510054
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0008
+                                               Largest FMI       =      0.0060
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.83
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       59.31
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+                  zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0025113   .0238111     0.11   0.916    -.0452251    .0502477
+                     zLnpGFAP |   .1897485   .0287882     6.59   0.000      .132034    .2474631
+                              |
+c.zsleep_composite#c.zLnpGFAP |  -.0065398   .0166105    -0.39   0.695    -.0398405    .0267609
+                              |
+                          SEX |  -.4451776   .0421723   -10.56   0.000    -.5297243   -.3606309
+                      AGE2016 |   .0303209   .0028532    10.63   0.000     .0246008     .036041
+                     NonWhite |  -.1285313   .0391405    -3.28   0.002    -.2070001   -.0500626
+                     bmi_2016 |   .0039167    .003313     1.18   0.242    -.0027259    .0105594
+                        _cons |  -1.402155   .2306749    -6.08   0.000    -1.864619   -.9396904
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0008
+                                               Largest FMI       =      0.0061
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.83
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       59.93
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                    zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |   .0221454   .0402992     0.55   0.585    -.0586462    .1029371
+                       zLnpGFAP |   .2059741   .0407501     5.05   0.000     .1242785    .2876697
+                                |
+c.daytimedysfunction#c.zLnpGFAP |   -.034717   .0455033    -0.76   0.449    -.1259418    .0565078
+                                |
+                            SEX |  -.4464501   .0430876   -10.36   0.000    -.5328317   -.3600684
+                        AGE2016 |   .0304288   .0028659    10.62   0.000     .0246833    .0361744
+                       NonWhite |  -.1301235   .0386613    -3.37   0.001    -.2076316   -.0526155
+                       bmi_2016 |   .0038395   .0033077     1.16   0.251    -.0027925    .0104714
+                          _cons |  -1.416003   .2369029    -5.98   0.000    -1.890953   -.9410532
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0008
+                                               Largest FMI       =      0.0059
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       53.84
+                                                       avg       =       54.06
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       65.07
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+                   zLnpptau181 | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   -.014402   .0500414    -0.29   0.775    -.1147247    .0859208
+                      zLnpGFAP |   .2011768   .0367979     5.47   0.000     .1274045     .274949
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |  -.0337634    .042824    -0.79   0.434    -.1196166    .0520898
+                               |
+                           SEX |   -.443747   .0420553   -10.55   0.000    -.5280592   -.3594347
+                       AGE2016 |   .0303134    .002794    10.85   0.000     .0247121    .0359148
+                      NonWhite |  -.1274071    .038525    -3.31   0.002    -.2046418   -.0501723
+                      bmi_2016 |   .0040168   .0032926     1.22   0.228     -.002585    .0106186
+                         _cons |  -1.402163     .23244    -6.03   0.000    -1.868165   -.9361599
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0017
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       62.43
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-----------------------------------------------------------------------------------------------
+                     zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+             zsleep_composite |   .0503707   .0197928     2.54   0.014     .0106901    .0900513
+                     zLnpGFAP |   .0506993   .0265067     1.91   0.061    -.0024413    .1038399
+                              |
+c.zsleep_composite#c.zLnpGFAP |  -.0411899   .0170345    -2.42   0.019    -.0753406   -.0070392
+                              |
+                          SEX |   .1102663   .0371726     2.97   0.004     .0357428    .1847899
+                      AGE2016 |   .0373981   .0027031    13.84   0.000      .031979    .0428172
+                     NonWhite |  -.0535875   .0570682    -0.94   0.352    -.1679977    .0608226
+                     bmi_2016 |   .0256047   .0035574     7.20   0.000     .0184727    .0327367
+                        _cons |   -3.45413   .2317784   -14.90   0.000    -3.918799   -2.989461
+-----------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0018
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       50.44
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+-------------------------------------------------------------------------------------------------
+                       zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+             daytimedysfunction |   .0692992   .0459891     1.51   0.138    -.0228996    .1614981
+                       zLnpGFAP |   .0633563     .03696     1.71   0.092    -.0107409    .1374534
+                                |
+c.daytimedysfunction#c.zLnpGFAP |  -.0292641   .0454322    -0.64   0.522    -.1203463    .0618182
+                                |
+                            SEX |   .1203191   .0368508     3.27   0.002     .0464407    .1941975
+                        AGE2016 |   .0377005   .0027571    13.67   0.000     .0321731    .0432278
+                       NonWhite |  -.0511287   .0570258    -0.90   0.374    -.1654538    .0631964
+                       bmi_2016 |   .0261686   .0035035     7.47   0.000     .0191447    .0331924
+                          _cons |  -3.540787   .2348036   -15.08   0.000    -4.011521   -3.070053
+-------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+Multiple-imputation estimates                  Imputations       =           5
+Survey: Linear regression                      Number of obs     =      11,450
+
+Number of strata  =        56                  Population size   =  96,224,941
+Number of PSUs    =       112                  Subpop. no. obs   =       3,337
+                                               Subpop. size      =  29,340,211
+                                               Average RVI       =      0.0002
+                                               Largest FMI       =      0.0018
+                                               Complete DF       =          56
+DF adjustment:   Small sample                  DF:     min       =       54.07
+                                                       avg       =       54.09
+                                                       max       =       54.10
+Model F test:       Equal FMI                  F(   7,   54.1)   =       55.97
+Within VCE type:   Linearized                  Prob > F          =      0.0000
+
+------------------------------------------------------------------------------------------------
+                      zLnpuPAR | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------------------------+----------------------------------------------------------------
+             insomnia_symptoms |   .0811914   .0456789     1.78   0.081    -.0103854    .1727682
+                      zLnpGFAP |   .0647873   .0298383     2.17   0.034     .0049676     .124607
+                               |
+c.insomnia_symptoms#c.zLnpGFAP |  -.0463179    .045256    -1.02   0.311    -.1370468     .044411
+                               |
+                           SEX |   .1203127   .0370861     3.24   0.002     .0459626    .1946629
+                       AGE2016 |    .037243   .0027365    13.61   0.000     .0317568    .0427291
+                      NonWhite |  -.0484363   .0571763    -0.85   0.401    -.1630631    .0661906
+                      bmi_2016 |    .025921   .0035237     7.36   0.000     .0188566    .0329854
+                         _cons |  -3.497132   .2332015   -15.00   0.000    -3.964654    -3.02961
+------------------------------------------------------------------------------------------------
+Note: 24 strata omitted because they contain no subpopulation members.
+
+. 
+. 
+. save finaldata_imputed_FINAL,replace
+file finaldata_imputed_FINAL.dta saved
+
+. 
+. caputure log close
+command caputure is unrecognized
+r(199);
+
+end of do-file
+
+r(199);
+
+. do "C:\Users\baydounm\AppData\Local\Temp\STD6d04_000006.tmp"
+
+. 
+. capture log close

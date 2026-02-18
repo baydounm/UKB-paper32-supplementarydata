@@ -1,0 +1,476 @@
+
+. 
+. cd "E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HRS\FINAL_DA
+> TA"
+E:\16GBBACKUPUSB\BACKUP_USB_SEPTEMBER2014\May Baydoun_folder\UK_BIOBANK_PROJECT\UKB_PAPER32_NFL_SLEEP_HARMONIZED\DATA\HRS\FINAL_DATA
+
+. 
+. 
+. **STEP 8: DETERMINE SAMPLE WITH COMPLETE DATA ON SLEEP TOTAL SCORE IN 2006, DEMENTIA PROBABILITY DATA AT 2006, AND WHERE RESPONDENT'S 
+> AGE IS >50 IN 2006**
+. 
+. use HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final,clear
+
+. 
+. 
+. **AGE >50 in 2016**
+. 
+. capture drop sample50plus2016
+
+. gen sample50plus2016=.
+(43,563 missing values generated)
+
+. replace sample50plus2016=1 if r13agey_e>50 & r13agey_e~=.
+(19,854 real changes made)
+
+. replace sample50plus2016=0 if sample50plus2016~=1 & r13agey_e~=.
+(1,058 real changes made)
+
+. 
+. tab sample50plus2016
+
+sample50plu |
+      s2016 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,058        5.06        5.06
+          1 |     19,854       94.94      100.00
+------------+-----------------------------------
+      Total |     20,912      100.00
+
+. 
+. 
+. **ALIVE IN 2016**
+. capture drop samplealivein2016
+
+. gen samplealivein2016=.
+(43,563 missing values generated)
+
+. replace samplealivein2016=1 if inw13==1
+(20,912 real changes made)
+
+. replace samplealivein2016=0 if samplealivein2016~=1
+(22,651 real changes made)
+
+. 
+. tab samplealivein2016
+
+samplealive |
+     in2016 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     22,651       52.00       52.00
+          1 |     20,912       48.00      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. **SAMPLE 1: AGE >50 in 2016 and ALIVE IN 2016**
+. capture drop sample1
+
+. gen sample1=.
+(43,563 missing values generated)
+
+. replace sample1=1 if sample50plus2016==1 & samplealivein2016==1
+(19,854 real changes made)
+
+. replace sample1=0 if sample1~=1 
+(23,709 real changes made)
+
+. 
+. tab sample1 
+
+    sample1 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     23,709       54.42       54.42
+          1 |     19,854       45.58      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. 
+. **WITH DATA ON POOR SLEEP COMPOSITE SCORE**
+. capture drop samplepoorsleep2016
+
+. gen samplepoorsleep2016=.
+(43,563 missing values generated)
+
+. replace samplepoorsleep2016=1 if sleep_composite~=. 
+(20,640 real changes made)
+
+. replace samplepoorsleep2016=0 if samplepoorsleep2016~=1
+(22,923 real changes made)
+
+. 
+. tab samplepoorsleep2016 
+
+samplepoors |
+   leep2016 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     22,923       52.62       52.62
+          1 |     20,640       47.38      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. **SAMPLE 2: SAMPLE 1 WITH SLEEP MEASURES**
+. 
+. capture drop sample2
+
+. gen sample2=.
+(43,563 missing values generated)
+
+. replace sample2=1 if sample1==1 & samplepoorsleep2016==1
+(19,588 real changes made)
+
+. replace sample2=0 if sample2~=1
+(23,975 real changes made)
+
+. 
+. tab sample2
+
+    sample2 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     23,975       55.04       55.04
+          1 |     19,588       44.96      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. **WITH DATA ON NFL, GDF-15, GRAP and ALL OTHER KEY BIOMARKERS**
+. 
+. capture drop samplebiomarkers
+
+. gen samplebiomarkers=.
+(43,563 missing values generated)
+
+. replace samplebiomarkers=1 if LnpNfL~=. & LnpGDF_15~=. & LnpGFAP~=. & LnpAB42_40_ratio~=. & LnpAbeta42~=. & Lnpptau181~=. & LnpuPAR~=.
+(3,457 real changes made)
+
+. replace samplebiomarkers=0 if samplebiomarkers~=1 
+(40,106 real changes made)
+
+. 
+. tab samplebiomarkers
+
+samplebioma |
+      rkers |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     40,106       92.06       92.06
+          1 |      3,457        7.94      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. **SAMPLE 3: SAMPLE 2 WITH BIOMARKERS**
+. 
+. capture drop sample3
+
+. gen sample3=.
+(43,563 missing values generated)
+
+. replace sample3=1 if sample2==1 & samplebiomarkers==1 & vbs1618wgtr~=.
+(3,343 real changes made)
+
+. replace sample3=0 if sample3~=1
+(40,220 real changes made)
+
+. 
+. tab sample3
+
+    sample3 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     40,220       92.33       92.33
+          1 |      3,343        7.67      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. save, replace
+file HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final.dta saved
+
+. 
+. capture drop sample_final
+
+. gen sample_final=.
+(43,563 missing values generated)
+
+. replace sample_final=1 if sample3==1   
+(3,343 real changes made)
+
+. replace sample_final=0 if sample_final~=1
+(40,220 real changes made)
+
+. 
+. tab sample_final
+
+sample_fina |
+          l |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |     40,220       92.33       92.33
+          1 |      3,343        7.67      100.00
+------------+-----------------------------------
+      Total |     43,563      100.00
+
+. 
+. save HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final, replace
+file HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final.dta saved
+
+. 
+. 
+. 
+. 
+. **STEP 9: MORTALITY VARIABLES FROM 2008 THROUGH 2020: TRACKER FILE INW**
+. 
+. **dead vs. alive: 2008-2020
+. 
+. capture drop died
+
+. gen died=.
+(43,563 missing values generated)
+
+. replace died=1 if (sample_final==1 & knowndeceasedyr~=. & knowndeceasedmo~=.)
+(209 real changes made)
+
+. replace died=0 if died!=1 & sample_final==1
+(3,134 real changes made)
+
+. 
+. tab died if sample_final==1
+
+       died |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      3,134       93.75       93.75
+          1 |        209        6.25      100.00
+------------+-----------------------------------
+      Total |      3,343      100.00
+
+. 
+. 
+. **Date of death: dod**
+. 
+. su knowndeceasedmo knowndeceasedyr if sample_final==1
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+knowndecea~o |        209    7.038278      7.2965          1         98
+knowndecea~r |        209    2018.632    1.136441       2016       2021
+
+. tab1 knowndeceasedmo knowndeceasedyr if sample_final==1
+
+-> tabulation of knowndeceasedmo if sample_final==1 
+
+      KNOWN |
+ DECEASED - |
+      MONTH |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         20        9.57        9.57
+          2 |         24       11.48       21.05
+          3 |         16        7.66       28.71
+          4 |         11        5.26       33.97
+          5 |         14        6.70       40.67
+          6 |         13        6.22       46.89
+          7 |         12        5.74       52.63
+          8 |         17        8.13       60.77
+          9 |         16        7.66       68.42
+         10 |         27       12.92       81.34
+         11 |         25       11.96       93.30
+         12 |         13        6.22       99.52
+         98 |          1        0.48      100.00
+------------+-----------------------------------
+      Total |        209      100.00
+
+-> tabulation of knowndeceasedyr if sample_final==1 
+
+      KNOWN |
+ DECEASED - |
+       YEAR |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       2016 |          2        0.96        0.96
+       2017 |         41       19.62       20.57
+       2018 |         50       23.92       44.50
+       2019 |         57       27.27       71.77
+       2020 |         57       27.27       99.04
+       2021 |          2        0.96      100.00
+------------+-----------------------------------
+      Total |        209      100.00
+
+. 
+. capture drop deathmonth
+
+. gen deathmonth=knowndeceasedmo if knowndeceasedmo~=98
+(25,607 missing values generated)
+
+. 
+. capture drop deathyear
+
+. gen deathyear=knowndeceasedyr
+(25,481 missing values generated)
+
+. 
+. capture drop deathday
+
+. gen deathday=14
+
+. 
+. capture drop dod
+
+. gen dod=mdy(deathmonth, deathday, deathyear)
+(25,611 missing values generated)
+
+. 
+. **Date of entry: doenter**
+. capture drop doenter
+
+. gen doenter=mdy(01,01,2016)
+
+. 
+. **Date of exit if still alive: doexit**
+. capture drop doexit
+
+. gen doexit=mdy(12,31,2020) 
+
+. 
+. **Date of exit for censor or dead**
+. capture drop doevent
+
+. gen doevent=.
+(43,563 missing values generated)
+
+. replace doevent=dod if died==1 & sample_final==1
+(208 real changes made)
+
+. replace doevent=doexit if died==0 & sample_final==1
+(3,134 real changes made)
+
+. 
+. su doevent
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     doevent |      3,342    22237.65    193.4983      20649      22294
+
+. 
+. ***Estimated birth date**
+. 
+. capture drop dob
+
+. gen dob=mdy(birthmo,14,birthyr)
+(331 missing values generated)
+
+. 
+. 
+. 
+. capture drop ageevent
+
+. gen ageevent=(doevent-dob)/365.5
+(40,221 missing values generated)
+
+. 
+. capture drop ageenter
+
+. gen ageenter=r13agey_e
+(22,651 missing values generated)
+
+. 
+. save, replace
+file HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final.dta saved
+
+. 
+. **STEP 10: STSET FOR MORTALITY OUTCOME***
+. 
+. capture drop AGE2016
+
+. gen AGE2016=ageenter
+(22,651 missing values generated)
+
+. 
+. save, replace
+file HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final.dta saved
+
+. 
+. stset ageevent if sample_final==1, failure(died==1) enter(AGE2016) origin(AGE2016) scale(1)
+
+Survival-time data settings
+
+         Failure event: died==1
+Observed time interval: (origin, ageevent]
+     Enter on or after: time AGE2016
+     Exit on or before: failure
+     Time for analysis: (time-origin)
+                Origin: time AGE2016
+      Keep observations 
+                if exp: sample_final==1
+
+--------------------------------------------------------------------------
+     43,563  total observations
+     40,220  ignored at outset because of if exp
+          1  event time missing (ageevent>=.)               PROBABLE ERROR
+--------------------------------------------------------------------------
+      3,342  observations remaining, representing
+        208  failures in single-record/single-failure data
+ 15,567.035  total analysis time at risk and under observation
+                                                At risk from t =         0
+                                     Earliest observed entry t =         0
+                                          Last observed exit t =  5.660736
+
+. 
+. 
+. stdescribe if sample_final==1
+
+         Failure _d: died==1
+   Analysis time _t: (ageevent-origin)
+             Origin: time AGE2016
+  Enter on or after: time AGE2016
+
+                                   |-------------- Per subject --------------|
+Category                   Total        Mean         Min     Median        Max
+------------------------------------------------------------------------------
+Number of subjects          3342   
+Number of records           3342           1           1          1          1
+
+Entry time (first)                         0           0          0          0
+Exit time (final)                      4.658    .2968521   4.751022   5.660736
+
+Subjects with gap              0   
+Time on gap                    0   
+Time at risk           15567.035       4.658    .2968521   4.751022   5.660736
+
+Failures                     208    .0622382           0          0          1
+------------------------------------------------------------------------------
+
+. stsum if sample_final==1
+
+         Failure _d: died==1
+   Analysis time _t: (ageevent-origin)
+             Origin: time AGE2016
+  Enter on or after: time AGE2016
+
+         |               Incidence     Number of   |------ Survival time -----|
+         | Time at risk       rate      subjects        25%       50%       75%
+---------+---------------------------------------------------------------------
+   Total |  15,567.0355   .0133616          3342          .         .         .
+
+. strate if sample_final==1
+
+         Failure _d: died==1
+   Analysis time _t: (ageevent-origin)
+             Origin: time AGE2016
+  Enter on or after: time AGE2016
+
+Estimated failure rates
+Number of records = 3342
+
+  +------------------------------------------------+
+  |   D         Y       Rate      Lower      Upper |
+  |------------------------------------------------|
+  | 208   1.6e+04   0.013362   0.011664   0.015307 |
+  +------------------------------------------------+
+   Notes: Rate = D/Y = failures/person-time.
+          Lower and Upper are bounds of 95% confidence intervals.
+
+
+. 
+. save, replace
+file HRS_PROJECTSLEEPNFL_PROTEOMICS_finLONG_final.dta saved
+
+. 
+. capture log close
