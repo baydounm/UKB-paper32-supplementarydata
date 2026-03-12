@@ -1,0 +1,74 @@
+###############################################################################
+# REDO non-redundant pathway sheets INCLUDING Daytime_Dysfunction
+# Input : Supplementary_datasheet4.xlsx (all sheets/phenotypes)
+# Output: Supplementary_datasheet4_nonredundant_with_daytime_dysfunction.xlsx
+###############################################################################
+
+# install.packages(c("readxl","dplyr","stringr","purrr","writexl"), dependencies = TRUE)
+
+library(readxl)
+library(dplyr)
+library(stringr)
+library(purrr)
+library(writexl)
+
+setwd("E://16GBBACKUPUSB//BACKUP_USB_SEPTEMBER2014//May Baydoun_folder//UK_BIOBANK_PROJECT//UKB_PAPER32_NFL_SLEEP_HARMONIZED//MANUSCRIPT//GITHUB//FIGURES//FIGURE4")
+
+
+# ---- CONFIG ----
+in_file  <- "Supplementary_datasheet4.xlsx"
+out_file <- "Supplementary_datasheet4_nonredundant.xlsx"
+
+# Use ALL sheets in the workbook (includes Daytime_Dysfunction automatically)
+sheets <- excel_sheets(in_file)
+
+# ---- HELPERS ----
+clean_tokens <- function(x) {
+  x <- as.character(x)
+  x <- x[!is.na(x)]
+  x <- str_trim(x)
+  x <- x[x != "" & tolower(x) != "nan"]
+
+  # Split multi-entry cells on ; , | or newline
+  toks <- unlist(str_split(x, pattern = "\\s*[;,\n\\|]\\s*"), use.names = FALSE)
+  toks <- str_trim(toks)
+  toks <- toks[!is.na(toks) & toks != "" & tolower(toks) != "nan"]
+
+  sort(unique(toks))
+}
+
+collapse_unique <- function(x) {
+  toks <- clean_tokens(x)
+  if (length(toks) == 0) "" else paste(toks, collapse = "; ")
+}
+
+make_nonredundant <- function(df) {
+  names(df) <- str_trim(names(df))
+
+  needed <- c("Pathway","Panels","Proteins")
+  missing <- setdiff(needed, names(df))
+  if (length(missing) > 0) stop("Missing required columns: ", paste(missing, collapse = ", "))
+
+  df %>%
+    mutate(
+      Pathway  = str_trim(as.character(Pathway)),
+      Panels   = as.character(Panels),
+      Proteins = as.character(Proteins)
+    ) %>%
+    filter(!is.na(Pathway), Pathway != "", tolower(Pathway) != "nan") %>%
+    group_by(Pathway) %>%
+    summarise(
+      Panels   = collapse_unique(Panels),
+      Proteins = collapse_unique(Proteins),
+      .groups  = "drop"
+    ) %>%
+    arrange(Pathway)
+}
+
+# ---- PROCESS ALL SHEETS ----
+out_list <- map(sheets, ~ make_nonredundant(read_excel(in_file, sheet = .x)))
+names(out_list) <- sheets
+
+write_xlsx(out_list, out_file)
+
+message("Wrote: ", out_file)

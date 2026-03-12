@@ -1,0 +1,115 @@
+###############################################################################
+# Figure 1: LASSO protein effects across BINARY phenotypes (log-odds)
+# Includes daytime_dysfunction (correctly labeled as Binary in the CSV)
+# - Uses union of top K proteins per phenotype by |coef|
+# - Heatmap colors: BLUE = negative, RED = positive (centered at 0)
+###############################################################################
+
+# install.packages(c("readr","dplyr","stringr","tidyr","purrr","ggplot2"), dependencies = TRUE)
+
+library(readr)
+library(dplyr)
+library(stringr)
+library(tidyr)
+library(purrr)
+library(ggplot2)
+
+# ---- CONFIG ----
+in_file <- "Supplementary_datasheet3.csv"
+TOPK <- 30
+
+# ---- 1) Read + clean ----
+df <- read_csv(in_file, show_col_types = FALSE) %>%
+  mutate(
+    protein = str_replace(as.character(variable), "^z+", ""),  # remove leading z's
+    outcome = as.character(outcome),
+    outcome_type = as.character(outcome_type),
+    coefficient = as.numeric(coefficient)
+  )
+
+# ---- 2) Keep Binary outcomes (auto-detect from file) ----
+bin_df <- df %>%
+  filter(str_detect(outcome_type, regex("binary", ignore_case = TRUE))) %>%
+  filter(!is.na(protein), str_trim(protein) != "") %>%
+  filter(!is.na(outcome), str_trim(outcome) != "") %>%
+  filter(!is.na(coefficient))
+
+binary_outcomes <- sort(unique(bin_df$outcome))  # should include daytime_dysfunction
+
+# Safety check
+if (length(binary_outcomes) == 0) {
+  stop("No binary outcomes detected. Check outcome_type values in Supplementary_datasheet3.csv.")
+}
+
+# ---- 3) Union of Top K proteins per outcome by |coef| ----
+top_proteins <- map(binary_outcomes, function(o) {
+  bin_df %>%
+    filter(outcome == o) %>%
+    mutate(abscoef = abs(coefficient)) %>%
+    arrange(desc(abscoef)) %>%
+    slice_head(n = TOPK) %>%
+    pull(protein)
+}) %>% unlist() %>% unique()
+
+# ---- 4) Build heatmap dataframe (complete protein x outcome grid) ----
+heat_df <- bin_df %>%
+  filter(outcome %in% binary_outcomes, protein %in% top_proteins) %>%
+  select(outcome, protein, coefficient) %>%
+  distinct() %>%
+  complete(protein, outcome = binary_outcomes, fill = list(coefficient = NA_real_))
+
+# ---- 5) Order proteins by max |coef| across outcomes ----
+protein_order <- heat_df %>%
+  group_by(protein) %>%
+  summarise(mx = suppressWarnings(max(abs(coefficient), na.rm = TRUE)), .groups = "drop") %>%
+  mutate(mx = ifelse(is.infinite(mx), NA_real_, mx)) %>%
+  arrange(desc(mx), protein) %>%
+  pull(protein)
+
+heat_df <- heat_df %>%
+  mutate(
+    outcome = factor(outcome, levels = binary_outcomes),
+    protein = factor(protein, levels = rev(protein_order))
+  )
+
+# Optional: symmetric limits around 0 for more interpretable colors
+max_abs <- max(abs(heat_df$coefficient), na.rm = TRUE)
+lim <- c(-max_abs, max_abs)
+
+# ---- 6) Plot (BLUE negative, RED positive) ----
+p1 <- ggplot(heat_df, aes(x = outcome, y = protein, fill = coefficient)) +
+  geom_tile() +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = lim,
+    oob = scales::squish,
+    na.value = "grey90"
+  ) +
+  labs(
+    title = paste0(
+      "LASSO protein effects (log-odds) across binary phenotypes\n",
+      "Top ", TOPK, " per phenotype (union)"
+    ),
+    x = "Binary phenotype",
+    y = "Protein",
+    fill = "Coefficient\n(log-odds)"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 25, hjust = 1),
+    panel.grid = element_blank()
+  )
+
+print(p1)
+
+# ---- 7) Save (optional) ----
+ggsave(
+   filename = paste0("LASSO_BINARYSLEEP_PHENOTYPES_TOP", TOPK, "_redpos_blueneg.png"),
+   plot = p1,
+   width = 11,
+   height = max(6, 0.22 * length(protein_order) + 2),
+   dpi = 300
+ )

@@ -1,0 +1,145 @@
+###############################################################################
+# Thematic heatmap for pathway_overlap_ranked.csv
+# - Reads the attached CSV (ranked pathways with phenotype membership string)
+# - Assigns each pathway to a biological theme using a transparent keyword dictionary
+# - Produces a heatmap: Themes (rows) × Phenotypes (columns), filled by # pathways
+#
+# Input : pathway_overlap_ranked.csv
+# Output: (1) pathway_overlap_ranked_THEMED_long.csv
+#         (2) Thematic_Heatmap_from_pathway_overlap_ranked.png
+###############################################################################
+
+library(readr)
+library(dplyr)
+library(stringr)
+library(tidyr)
+library(purrr)
+library(ggplot2)
+
+setwd("E://16GBBACKUPUSB//BACKUP_USB_SEPTEMBER2014//May Baydoun_folder//UK_BIOBANK_PROJECT//UKB_PAPER32_NFL_SLEEP_HARMONIZED//MANUSCRIPT//GITHUB//FIGURES//FIGURES3")
+
+# ---- CONFIG ----
+in_file <- "pathway_overlap_ranked.csv"
+
+# If you want a fixed phenotype order (must match values in the CSV phenotypes field):
+# phenotype_order <- c("shortsleep","longsleep","insomnia","Sleepdisorders","Daytime_Dysfunction","NEFL")
+
+# ---- Helper: robust normalization for text ----
+norm_txt <- function(x) {
+  x %>%
+    as.character() %>%
+    str_replace_all("\u00A0", " ") %>%
+    str_replace_all("[\r\n\t]", " ") %>%
+    str_squish()
+}
+
+# ---- 1) Read data ----
+# Expected columns: Pathway, n_phenotypes, phenotypes
+df <- read_csv(in_file, show_col_types = FALSE) %>%
+  mutate(
+    Pathway = norm_txt(Pathway),
+    phenotypes = norm_txt(phenotypes)
+  ) %>%
+  filter(!is.na(Pathway), Pathway != "",
+         !is.na(phenotypes), phenotypes != "")
+
+# ---- 2) Expand phenotype membership ----
+df_long <- df %>%
+  mutate(phenotypes = str_replace_all(phenotypes, "\\s*\\|\\s*", "|")) %>%  # normalize delimiter spacing
+  separate_rows(phenotypes, sep = "\\|") %>%
+  mutate(
+    Phenotype = norm_txt(phenotypes),
+    Phenotype = str_replace_all(Phenotype, "^\\s+|\\s+$", "")
+  ) %>%
+  select(Pathway, n_phenotypes, Phenotype) %>%
+  distinct()
+
+# ---- 3) THEME DICTIONARY (edit keywords as needed) ----
+THEME_DICT <- list(
+  "Immune System" = c(
+    "immune", "adaptive", "innate", "antigen", "mhc", "t cell", "b cell",
+    "complement", "toll like", "interferon", "cytokine", "inflamm", "leishmania", "bacterial"
+  ),
+  "Neurology & Neuronal System" = c(
+    "neur", "axon", "synapt", "neurotrans", "amyloid", "slit", "robo",
+    "guidance", "myelin", "astrocyt", "brain", "nervous"
+  ),
+  "Metabolism" = c(
+    "metabolism", "lipid", "lipoprotein", "glycosyl", "glycan", "oxidation",
+    "tca", "fatty acid", "glucose", "cholesterol", "acyl", "phosphatid"
+  ),
+  "Signal Transduction" = c(
+    "signaling", "signalling", "receptor", "fgfr", "egfr", "wnt", "notch",
+    "hedgehog", "mapk", "pi3k", "akt", "gpcr", "tgf"
+  ),
+  "Cell Cycle & DNA Maintenance" = c(
+    "cell cycle", "mitotic", "dna", "replication", "checkpoint", "telomere",
+    "transcription", "translation", "ribosome", "polymerase"
+  ),
+  "Transport & Hemostasis" = c(
+    "transport", "vesicle", "endocytosis", "exocytosis", "golgi", "er",
+    "trafficking", "hemostasis", "platelet", "coagulation", "clot"
+  ),
+  "ECM & Adhesion" = c(
+    "extracellular matrix", "ecm", "adhesion", "junction", "collagen",
+    "integrin", "metalloproteinase", "mmp", "laminin"
+  ),
+  "Cellular Stress & Death" = c(
+    "apoptosis", "autophagy", "death", "caspase", "stress", "hypoxia",
+    "chaperone", "folding", "ubiquitin", "senescence"
+  )
+)
+
+THEME_PRIORITY <- names(THEME_DICT)
+THEME_PATTERNS <- map_chr(THEME_DICT, ~ paste0("(", paste(.x, collapse = "|"), ")"))
+
+assign_theme <- function(pathway_name) {
+  pname <- tolower(norm_txt(pathway_name))
+  hits <- names(THEME_PATTERNS)[map_lgl(THEME_PATTERNS, ~ str_detect(pname, regex(.x)))]
+  if (length(hits) == 0) return("Other / Miscellaneous")
+  # choose highest priority match
+  THEME_PRIORITY[THEME_PRIORITY %in% hits][1]
+}
+
+df_long <- df_long %>%
+  mutate(Theme = map_chr(Pathway, assign_theme))
+
+# ---- 4) Summarize counts for heatmap (Theme x Phenotype) ----
+heat_tbl <- df_long %>%
+  count(Phenotype, Theme, name = "n_pathways") %>%
+  ungroup()
+
+# Optional: drop Other
+heat_tbl_plot <- heat_tbl %>% filter(Theme != "Other / Miscellaneous")
+
+# Phenotype ordering
+pheno_levels <- sort(unique(df_long$Phenotype))
+# if (exists("phenotype_order")) pheno_levels <- phenotype_order
+heat_tbl_plot$Phenotype <- factor(heat_tbl_plot$Phenotype, levels = pheno_levels)
+
+# Theme ordering: by total counts
+theme_levels <- heat_tbl_plot %>%
+  group_by(Theme) %>%
+  summarise(total = sum(n_pathways), .groups = "drop") %>%
+  arrange(total) %>%
+  pull(Theme)
+heat_tbl_plot$Theme <- factor(heat_tbl_plot$Theme, levels = theme_levels)
+
+# ---- 5) Plot thematic heatmap ----
+p_theme <- ggplot(heat_tbl_plot, aes(x = Phenotype, y = Theme, fill = n_pathways)) +
+  geom_tile(color = "white") +
+  scale_fill_viridis_c(option = "magma", name = "Pathways") +
+  theme_minimal() +
+  labs(
+    title = "Thematic heatmap of shared Reactome pathways",
+    subtitle = "Themes assigned by keyword dictionary; counts aggregated by phenotype membership",
+    x = "Phenotype",
+    y = "Theme"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+print(p_theme)
+
+# ---- 6) Save outputs ----
+write_csv(df_long, "pathway_overlap_ranked_THEMED_long.csv")
+ggsave("Thematic_Heatmap_from_pathway_overlap_ranked.png", p_theme, width = 10, height = 6, dpi = 300)

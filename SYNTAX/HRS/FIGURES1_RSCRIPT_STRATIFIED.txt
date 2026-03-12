@@ -1,0 +1,209 @@
+# ============================================================
+# FULL SCRIPT (STRATIFIED ONLY; NO INTERACTIONS IN FILE):
+# Parse TABLE3_STRATIFIED.txt subgroup regressions and plot error bars
+# for BELOW vs ABOVE median GDF-15 and GFAP
+# ============================================================
+
+library(dplyr)
+library(ggplot2)
+library(stringr)
+
+options(na.print = "NA")
+
+# -------------------------
+# FILE PATH
+# -------------------------
+f <- "E:\\16GBBACKUPUSB\\BACKUP_USB_SEPTEMBER2014\\May Baydoun_folder\\UK_BIOBANK_PROJECT\\UKB_PAPER32_NFL_SLEEP_HARMONIZED\\OUTPUT\\HRS\\TABLE3_STRATIFIED.txt"
+
+# -------------------------
+# Helper: normalize Stata-truncated outcome names
+# -------------------------
+normalize_outcome <- function(outcome_raw) {
+  o <- str_trim(outcome_raw)
+
+  if (str_detect(o, "^zLnpAB42_40_ra~o$")) return("zLnpAB42_40_ratio")
+
+  o
+}
+
+# -------------------------
+# PRETTY LABELS for sleep terms (mirrors attached script)
+# -------------------------
+pretty_term <- function(x) {
+  x %>%
+    str_replace_all("^zsleep_composite$", "Composite sleep (per SD)") %>%
+    str_replace_all("^sleep_composite$|^composite_sleep_score$", "Composite sleep score") %>%
+    str_replace_all("^insomnia_symptoms$", "Insomnia symptoms") %>%
+    str_replace_all("^daytimedysfunction$|^daytime_sleepiness$", "Daytime dysfunction/sleepiness") %>%
+    str_replace_all("^short_sleep$", "Short sleep") %>%
+    str_replace_all("^long_sleep$", "Long sleep") %>%
+    str_replace_all("^sleep_disorder$", "Sleep disorder")
+}
+
+# -------------------------
+# PARSER: STRATIFIED ONLY
+# -------------------------
+parse_TABLE3_stratified_only <- function(path) {
+  x <- readLines(path, warn = FALSE)
+
+  header_pat <- "^\\s*([A-Za-z0-9_~]+)\\s*\\|\\s*Coefficient\\s+Std\\.\\s*err\\."
+  row_pat <- "^\\s*([^|]+?)\\s*\\|\\s*([-+]?(?:\\d+\\.\\d+|\\d+|\\.\\d+)(?:[eE][-+]?\\d+)?)\\s+([-+]?(?:\\d+\\.\\d+|\\d+|\\.\\d+)(?:[eE][-+]?\\d+)?)\\b"
+  dashed_pat <- "^\\s*-{3,}|^\\s*-{2,}\\+"
+
+  moderator <- NA_character_
+  stratum   <- NA_character_
+
+  out <- list()
+  i <- 1
+
+  while (i <= length(x)) {
+    li <- x[i]
+
+    if (str_detect(li, regex("BELOW\\s+MEDIAN\\s+GDF-15", ignore_case = TRUE))) {
+      moderator <- "GDF-15"; stratum <- "Below median"
+    }
+    if (str_detect(li, regex("ABOVE\\s+MEDIAN\\s+GDF-15", ignore_case = TRUE))) {
+      moderator <- "GDF-15"; stratum <- "Above median"
+    }
+    if (str_detect(li, regex("BELOW\\s+MEDIAN\\s+GFAP", ignore_case = TRUE))) {
+      moderator <- "GFAP"; stratum <- "Below median"
+    }
+    if (str_detect(li, regex("ABOVE\\s+MEDIAN\\s+GFAP", ignore_case = TRUE))) {
+      moderator <- "GFAP"; stratum <- "Above median"
+    }
+
+    m <- regexec(header_pat, li)
+    r <- regmatches(li, m)[[1]]
+
+    if (length(r) > 1) {
+      outcome_raw <- r[2]
+      outcome <- normalize_outcome(outcome_raw)
+
+      if (is.na(moderator) || is.na(stratum)) {
+        i <- i + 1
+        next
+      }
+
+      j <- i + 1
+      while (j <= length(x) && (str_trim(x[j]) == "" || str_detect(str_trim(x[j]), dashed_pat))) j <- j + 1
+
+      k <- j
+      while (k <= length(x)) {
+        lk <- x[k]
+
+        if (str_detect(str_trim(lk), dashed_pat)) break
+        if (str_detect(lk, "^\\s*Note:")) break
+
+        rr <- str_match(lk, row_pat)
+        if (!is.na(rr[1])) {
+          term <- str_trim(rr[2])
+          beta <- suppressWarnings(as.numeric(rr[3]))
+          se   <- suppressWarnings(as.numeric(rr[4]))
+
+          if (!is.na(beta) && !is.na(se)) {
+            out[[length(out) + 1]] <- data.frame(
+              moderator = moderator,
+              stratum   = stratum,
+              outcome   = outcome,
+              outcome_raw = str_trim(outcome_raw),
+              term      = term,
+              beta      = beta,
+              se        = se,
+              line_no   = k,
+              raw_line  = lk,
+              stringsAsFactors = FALSE
+            )
+          }
+        }
+        k <- k + 1
+      }
+
+      i <- k
+      next
+    }
+
+    i <- i + 1
+  }
+
+  if (length(out) == 0) return(data.frame())
+  bind_rows(out)
+}
+
+res_all <- parse_TABLE3_stratified_only(f)
+
+# -------------------------
+# FILTER: SLEEP TERMS + CI
+# (Expanded to match attached script’s sleep term set)
+# -------------------------
+sleep_terms <- c(
+  "short_sleep", "long_sleep", "insomnia_symptoms", "sleep_disorder",
+  "daytimedysfunction", "daytime_sleepiness",
+  "zsleep_composite", "sleep_composite", "composite_sleep_score"
+)
+
+res_sleep <- res_all %>%
+  filter(term %in% sleep_terms) %>%
+  mutate(
+    ci_lo = beta - 1.96 * se,
+    ci_hi = beta + 1.96 * se,
+    exposure = pretty_term(term)
+  )
+
+# Sanity check
+print(table(res_sleep$moderator, res_sleep$stratum, useNA = "ifany"))
+
+# -------------------------
+# DIAGNOSTIC: SPECIFIC PAIR
+# -------------------------
+target_outcome <- "zLnpAB42_40_ratio"
+target_term    <- "zsleep_composite"
+
+cat("\n--- Diagnostic (STRATIFIED ONLY): Looking for term/outcome ---\n")
+hit <- res_sleep %>%
+  filter(outcome == target_outcome, term == target_term) %>%
+  arrange(moderator, stratum)
+
+print(as.data.frame(
+  hit %>% select(moderator, stratum, outcome, outcome_raw, term, exposure, beta, se, ci_lo, ci_hi, line_no)
+), row.names = FALSE)
+
+if (nrow(hit) == 0) {
+  cat("\nNOT FOUND in STRATIFIED sections: ", target_term, " with ", target_outcome, "\n", sep = "")
+  cat("Here are the sleep terms that DO appear for that outcome (stratified only):\n")
+
+  tmp <- res_sleep %>%
+    filter(outcome == target_outcome) %>%
+    select(moderator, stratum, outcome, outcome_raw, term, exposure, beta, se, line_no) %>%
+    arrange(moderator, stratum, term)
+
+  print(as.data.frame(tmp), row.names = FALSE)
+
+  cat("\nIf you expected zsleep_composite here, then TABLE3_STRATIFIED.txt does not contain that printed row\n",
+      "for the BELOW/ABOVE median subgroup models (it may have been omitted in the Stata log output or not run).\n",
+      sep = "")
+}
+
+# -------------------------
+# PLOT: stratified only (use pretty labels)
+# -------------------------
+ggplot(res_sleep,
+       aes(x = exposure, y = beta, ymin = ci_lo, ymax = ci_hi, shape = stratum)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_pointrange(position = position_dodge(width = 0.6)) +
+  coord_flip() +
+  facet_grid(moderator ~ outcome, scales = "free_y") +
+  labs(
+    x = "Sleep exposure",
+    y = "β (95% CI) from stratified subgroup models",
+    shape = "Stratum"
+  ) +
+  theme_bw()
+
+# -------------------------
+# EXPORT
+# -------------------------
+write.csv(
+  res_sleep,
+  "E:\\16GBBACKUPUSB\\BACKUP_USB_SEPTEMBER2014\\May Baydoun_folder\\UK_BIOBANK_PROJECT\\UKB_PAPER32_NFL_SLEEP_HARMONIZED\\OUTPUT\\HRS\\TABLE3_STRATIFIED_sleep_results.csv",
+  row.names = FALSE
+)

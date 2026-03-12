@@ -1,0 +1,420 @@
+################################################################################
+# SAME SCRIPT, BUT LIMIT ALL FIGURES (AND OPTIONAL OUTPUTS) TO MODEL 1 ONLY
+#
+# Key change:
+#   After standardizing model labels and computing pct_change/se_pct_change,
+#   we filter to model == "Model 1" BEFORE:
+#     - group meta-analyses
+#     - per-group forest plots
+#     - combined faceted plot(s)
+################################################################################
+
+# ---- Packages ----
+pkgs <- c(
+  "readxl","dplyr","tidyr","stringr","metafor","ggplot2","purrr","writexl",
+  "janitor","forcats"
+)
+to_install <- pkgs[!pkgs %in% rownames(installed.packages())]
+if (length(to_install) > 0) install.packages(to_install)
+invisible(lapply(pkgs, library, character.only = TRUE))
+
+# ---- File paths (EDIT THESE) ----
+infile  <- "E:\\16GBBACKUPUSB\\BACKUP_USB_SEPTEMBER2014\\May Baydoun_folder\\UK_BIOBANK_PROJECT\\UKB_PAPER32_NFL_SLEEP_HARMONIZED\\MANUSCRIPT\\GITHUB\\FIGURES\\FIGURES2\\Supplementary_datasheet6_FINAL.xlsx"
+sheet   <- 1  # or sheet name, e.g., "LongFormat_MetaReady"
+out_dir <- "E:\\16GBBACKUPUSB\\BACKUP_USB_SEPTEMBER2014\\May Baydoun_folder\\UK_BIOBANK_PROJECT\\UKB_PAPER32_NFL_SLEEP_HARMONIZED\\MANUSCRIPT\\GITHUB\\FIGURES\\FIGURES2\\META_FIGURES_MODEL1"
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
+# ---- Read data ----
+dat_raw <- readxl::read_excel(infile, sheet = sheet) |> as.data.frame()
+dat <- janitor::clean_names(dat_raw)
+
+# ---- Column name harmonization ----
+col_map <- list(
+  model          = c("model","model_num","model_id"),
+  sleep_exposure = c("sleep_exposure","sleepexposure","sleep","exposure","sleep_metric"),
+  stratum        = c("stratum","group","subgroup","sex_age_stratum"),
+  cohort         = c("cohort","study","dataset"),
+  pct_change     = c("pct_change","percent_change","pctchange","percent","pct_delta","pctd"),
+  se_pct_change  = c("se_pct_change","se_percent_change","se_pctchange","sepercentchange","sepctchange"),
+  beta           = c("beta","beta_original","beta_ln","b","estimate"),
+  se_beta        = c("se_beta","se","se_original","stderr","standard_error","se_estimate"),
+  scale          = c("scale","outcome_scale","transform","log_scale"),
+  p_value        = c("p_value","p","pval","p_value_str","pvalue")
+)
+
+rename_if_present <- function(df, target, candidates) {
+  hit <- candidates[candidates %in% names(df)]
+  if (length(hit) > 0 && hit[1] != target) names(df)[names(df) == hit[1]] <- target
+  df
+}
+for (nm in names(col_map)) dat <- rename_if_present(dat, nm, col_map[[nm]])
+
+# ---- Minimal required columns for grouping ----
+need_core <- c("model","sleep_exposure","stratum","cohort")
+if (!all(need_core %in% names(dat))) {
+  stop("Missing required grouping columns: ", paste(setdiff(need_core, names(dat)), collapse = ", "))
+}
+
+# ---- Normalize key columns ----
+dat <- dat |>
+  mutate(
+    model = as.character(model),
+    sleep_exposure = as.character(sleep_exposure),
+    stratum = as.character(stratum),
+    cohort = as.character(cohort)
+  )
+
+# ---- Standardize model labels ----
+dat <- dat |>
+  mutate(
+    model = case_when(
+      model %in% c("1","01","m1","model1","model_1") ~ "Model 1",
+      model %in% c("2","02","m2","model2","model_2") ~ "Model 2",
+      TRUE ~ model
+    )
+  )
+
+# ---- Standardize stratum labels (optional) ----
+dat <- dat |>
+  mutate(
+    stratum = str_replace_all(stratum, fixed("<=50y"), "≤50y"),
+    stratum = str_replace_all(stratum, fixed("< =50y"), "≤50y"),
+    stratum = str_replace_all(stratum, fixed(">=50y"), ">50y")
+  )
+
+# ---- Coerce numeric columns if present ----
+num_safe <- function(x) suppressWarnings(as.numeric(x))
+if ("pct_change" %in% names(dat))    dat$pct_change    <- num_safe(dat$pct_change)
+if ("se_pct_change" %in% names(dat)) dat$se_pct_change <- num_safe(dat$se_pct_change)
+if ("beta" %in% names(dat))          dat$beta          <- num_safe(dat$beta)
+if ("se_beta" %in% names(dat))       dat$se_beta       <- num_safe(dat$se_beta)
+
+# ---- If pct_change / se_pct_change missing, compute from beta/se_beta/scale ----
+if ("scale" %in% names(dat)) {
+  dat <- dat |>
+    mutate(
+      scale = tolower(as.character(scale)),
+      scale = case_when(
+        scale %in% c("ln","loge","log_e","natural_log","natural") ~ "ln",
+        scale %in% c("log2","log_2","log base 2","base2") ~ "log2",
+        TRUE ~ scale
+      )
+    )
+} else {
+  dat$scale <- NA_character_
+}
+
+dat <- dat |>
+  mutate(
+    pct_change = case_when(
+      is.finite(pct_change) ~ pct_change,
+      is.finite(beta) & scale == "ln"   ~ (exp(beta) - 1) * 100,
+      is.finite(beta) & scale == "log2" ~ ((2^beta) - 1) * 100,
+      TRUE ~ NA_real_
+    ),
+    se_pct_change = case_when(
+      is.finite(se_pct_change) ~ se_pct_change,
+      is.finite(beta) & is.finite(se_beta) & scale == "ln"   ~ exp(beta) * se_beta * 100,
+      is.finite(beta) & is.finite(se_beta) & scale == "log2" ~ log(2) * (2^beta) * se_beta * 100,
+      TRUE ~ NA_real_
+    )
+  )
+
+# ---- Filter to valid rows ----
+dat <- dat |>
+  filter(is.finite(pct_change), is.finite(se_pct_change), se_pct_change > 0)
+
+# -------------------------------------------------------------------
+# >>>>>>>>>  LIMIT TO MODEL 1 HERE  <<<<<<<<<
+# -------------------------------------------------------------------
+dat <- dat |> filter(model == "Model 1")
+if (nrow(dat) == 0) stop("After filtering to Model 1, no rows remain. Check model labels in the sheet.")
+
+# Create labels (optional)
+dat <- dat |>
+  mutate(
+    slab = paste0(cohort, " (", sprintf("%0.2f", pct_change), "%; SE ", sprintf("%0.2f", se_pct_change), ")")
+  )
+
+# ---- Meta-analysis helper ----
+fit_re <- function(df) metafor::rma.uni(yi = df$pct_change, sei = df$se_pct_change, method = "REML")
+
+# ---- Base-R forest plot helper ----
+save_forest <- function(df, fit, file_png, main_title) {
+  png(filename = file_png, width = 1400, height = 900, res = 150)
+  op <- par(mar = c(4, 4, 3, 2))
+  try({
+    metafor::forest(
+      fit,
+      slab = df$cohort,
+      xlab = "% change in NfL",
+      mlab = "RE pooled",
+      main = main_title,
+      cex  = 0.9
+    )
+    metafor::addpoly(fit, row = -1, mlab = "RE pooled")
+  }, silent = TRUE)
+  par(op)
+  dev.off()
+}
+
+# ---- Run meta-analyses by Exposure x Stratum (Model fixed) ----
+groups <- dat |>
+  group_by(sleep_exposure, stratum) |>
+  group_split()
+
+results <- purrr::map_dfr(groups, function(g) {
+  k <- nrow(g)
+  
+  safe_exp <- str_replace_all(g$sleep_exposure[1], "[^A-Za-z0-9]+", "_")
+  safe_str <- str_replace_all(g$stratum[1], "[^A-Za-z0-9]+", "_")
+  
+  if (k >= 2) {
+    fit <- fit_re(g)
+    
+    fname <- paste0("forest__Model1__", safe_exp, "__", safe_str, ".png")
+    save_forest(
+      g, fit,
+      file_png   = file.path(out_dir, fname),
+      main_title = paste("Model 1 |", g$sleep_exposure[1], "|", g$stratum[1])
+    )
+    
+    data.frame(
+      model = "Model 1",
+      sleep_exposure = g$sleep_exposure[1],
+      stratum = g$stratum[1],
+      k_cohorts = k,
+      pooled_pct_change = as.numeric(fit$b),
+      pooled_se = fit$se,
+      pooled_ci_lb = fit$ci.lb,
+      pooled_ci_ub = fit$ci.ub,
+      p_value = fit$pval,
+      tau2 = fit$tau2,
+      i2 = fit$I2,
+      forest_file = fname,
+      stringsAsFactors = FALSE
+    )
+  } else {
+    data.frame(
+      model = "Model 1",
+      sleep_exposure = g$sleep_exposure[1],
+      stratum = g$stratum[1],
+      k_cohorts = k,
+      pooled_pct_change = g$pct_change[1],
+      pooled_se = g$se_pct_change[1],
+      pooled_ci_lb = g$pct_change[1] - 1.96 * g$se_pct_change[1],
+      pooled_ci_ub = g$pct_change[1] + 1.96 * g$se_pct_change[1],
+      p_value = 2 * pnorm(-abs(g$pct_change[1] / g$se_pct_change[1])),
+      tau2 = NA_real_,
+      i2 = NA_real_,
+      forest_file = NA_character_,
+      stringsAsFactors = FALSE
+    )
+  }
+})
+
+# ---- "Overall" pooled results (Stratum == "Overall") by Exposure (Model fixed) ----
+overall_results <- dat |>
+  filter(stratum == "Overall") |>
+  group_by(sleep_exposure) |>
+  group_split() |>
+  purrr::map_dfr(function(g) {
+    k <- nrow(g)
+    
+    safe_exp <- str_replace_all(g$sleep_exposure[1], "[^A-Za-z0-9]+", "_")
+    
+    if (k >= 2) {
+      fit <- fit_re(g)
+      
+      fname <- paste0("forest__Model1__OVERALL__", safe_exp, ".png")
+      save_forest(
+        g, fit,
+        file_png   = file.path(out_dir, fname),
+        main_title = paste("Model 1 |", g$sleep_exposure[1], "| Overall stratum")
+      )
+      
+      data.frame(
+        model = "Model 1",
+        sleep_exposure = g$sleep_exposure[1],
+        k_cohorts = k,
+        pooled_pct_change = as.numeric(fit$b),
+        pooled_se = fit$se,
+        pooled_ci_lb = fit$ci.lb,
+        pooled_ci_ub = fit$ci.ub,
+        p_value = fit$pval,
+        tau2 = fit$tau2,
+        i2 = fit$I2,
+        forest_file = fname,
+        stringsAsFactors = FALSE
+      )
+    } else {
+      data.frame(
+        model = "Model 1",
+        sleep_exposure = g$sleep_exposure[1],
+        k_cohorts = k,
+        pooled_pct_change = g$pct_change[1],
+        pooled_se = g$se_pct_change[1],
+        pooled_ci_lb = g$pct_change[1] - 1.96 * g$se_pct_change[1],
+        pooled_ci_ub = g$pct_change[1] + 1.96 * g$se_pct_change[1],
+        p_value = 2 * pnorm(-abs(g$pct_change[1] / g$se_pct_change[1])),
+        tau2 = NA_real_,
+        i2 = NA_real_,
+        forest_file = NA_character_,
+        stringsAsFactors = FALSE
+      )
+    }
+  })
+
+# ---- Export summary tables ----
+write.csv(results, file.path(out_dir, "meta_results_Model1_by_exposure_stratum.csv"), row.names = FALSE)
+write.csv(overall_results, file.path(out_dir, "meta_results_Model1_overall_stratum.csv"), row.names = FALSE)
+
+writexl::write_xlsx(
+  list(
+    model1_by_exposure_stratum = results,
+    model1_overall_stratum = overall_results
+  ),
+  path = file.path(out_dir, "meta_results_Model1_summary.xlsx")
+)
+
+message("Model 1 only: per-group forests + summary tables saved in: ", normalizePath(out_dir))
+
+################################################################################
+# ONE COMBINED MULTI-FACET FIGURE (ggplot forest) FOR MODEL 1 ONLY
+################################################################################
+
+dat_plot <- dat |>
+  mutate(
+    ci_lb = pct_change - 1.96 * se_pct_change,
+    ci_ub = pct_change + 1.96 * se_pct_change
+  )
+
+pooled_plot <- dat |>
+  group_by(sleep_exposure, stratum) |>
+  group_split() |>
+  purrr::map_dfr(function(g) {
+    k <- nrow(g)
+    if (k >= 2) {
+      fit <- fit_re(g)
+      data.frame(
+        model = "Model 1",
+        sleep_exposure = g$sleep_exposure[1],
+        stratum = g$stratum[1],
+        cohort = "Pooled (RE)",
+        pct_change = as.numeric(fit$b),
+        se_pct_change = fit$se,
+        ci_lb = fit$ci.lb,
+        ci_ub = fit$ci.ub,
+        type = "Pooled",
+        stringsAsFactors = FALSE
+      )
+    } else {
+      data.frame(
+        model = "Model 1",
+        sleep_exposure = g$sleep_exposure[1],
+        stratum = g$stratum[1],
+        cohort = "Pooled (single)",
+        pct_change = g$pct_change[1],
+        se_pct_change = g$se_pct_change[1],
+        ci_lb = g$pct_change[1] - 1.96 * g$se_pct_change[1],
+        ci_ub = g$pct_change[1] + 1.96 * g$se_pct_change[1],
+        type = "Pooled",
+        stringsAsFactors = FALSE
+      )
+    }
+  })
+
+plot_df <- bind_rows(
+  dat_plot |> mutate(type = "Cohort"),
+  pooled_plot
+) |>
+  mutate(
+    facet = paste("Model 1", sleep_exposure, stratum, sep = " | ")
+  )
+
+plot_df <- plot_df |>
+  group_by(facet) |>
+  mutate(
+    cohort_y = {
+      cohorts_only <- unique(cohort[type == "Cohort"])
+      cohorts_only <- sort(cohorts_only)
+      lvl <- c(cohorts_only, "Pooled (RE)", "Pooled (single)")
+      factor(cohort, levels = lvl)
+    }
+  ) |>
+  ungroup()
+
+n_facets <- length(unique(plot_df$facet))
+ncol_facets <- 3
+nrow_facets <- ceiling(n_facets / ncol_facets)
+plot_width_in  <- 16
+plot_height_in <- max(10, 2.2 * nrow_facets)
+
+p_all <- ggplot(plot_df, aes(x = pct_change, y = cohort_y)) +
+  geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.3) +
+  geom_errorbarh(aes(xmin = ci_lb, xmax = ci_ub), height = 0.15, linewidth = 0.4) +
+  geom_point(aes(shape = type), size = 1.8) +
+  scale_shape_manual(values = c("Cohort" = 16, "Pooled" = 18)) +
+  labs(
+    x = "% change in NfL",
+    y = NULL,
+    shape = NULL,
+    title = "Random-effects meta-analysis of percent change in NfL across cohorts (Model 1)",
+    subtitle = "Facets: Sleep exposure | Stratum; cohort-specific estimates + pooled (RE)"
+  ) +
+  facet_wrap(~ facet, scales = "free_y", ncol = ncol_facets) +
+  theme_bw(base_size = 9) +
+  theme(
+    legend.position = "bottom",
+    strip.text = element_text(size = 8),
+    plot.title = element_text(size = 11, face = "bold"),
+    plot.subtitle = element_text(size = 9),
+    panel.grid.minor = element_blank()
+  )
+
+ggsave(file.path(out_dir, "forest_faceted_all_groups_MODEL1.png"),
+       plot = p_all, width = plot_width_in, height = plot_height_in, units = "in", dpi = 300)
+ggsave(file.path(out_dir, "forest_faceted_all_groups_MODEL1.pdf"),
+       plot = p_all, width = plot_width_in, height = plot_height_in, units = "in")
+
+message("Model 1 combined faceted forest saved: forest_faceted_all_groups_MODEL1.(png/pdf)")
+
+################################################################################
+# OPTIONAL: Smaller combined figure for STRATUM == Overall only (MODEL 1)
+################################################################################
+plot_overall_df <- plot_df |>
+  filter(stratum == "Overall") |>
+  mutate(facet2 = paste("Model 1", sleep_exposure, sep = " | "))
+
+n_facets2 <- length(unique(plot_overall_df$facet2))
+ncol2 <- 3
+nrow2 <- ceiling(n_facets2 / ncol2)
+w2 <- 14
+h2 <- max(8, 2.2 * nrow2)
+
+p_overall <- ggplot(plot_overall_df, aes(x = pct_change, y = cohort_y)) +
+  geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.3) +
+  geom_errorbarh(aes(xmin = ci_lb, xmax = ci_ub), height = 0.15, linewidth = 0.4) +
+  geom_point(aes(shape = type), size = 2.0) +
+  scale_shape_manual(values = c("Cohort" = 16, "Pooled" = 18)) +
+  labs(
+    x = "% change in NfL",
+    y = NULL,
+    shape = NULL,
+    title = "Random-effects meta-analysis of percent change in NfL (Overall stratum, Model 1)",
+    subtitle = "Facets: Sleep exposure"
+  ) +
+  facet_wrap(~ facet2, scales = "free_y", ncol = ncol2) +
+  theme_bw(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    strip.text = element_text(size = 9),
+    panel.grid.minor = element_blank()
+  )
+
+ggsave(file.path(out_dir, "forest_faceted_overall_only_MODEL1.png"),
+       plot = p_overall, width = w2, height = h2, units = "in", dpi = 300)
+ggsave(file.path(out_dir, "forest_faceted_overall_only_MODEL1.pdf"),
+       plot = p_overall, width = w2, height = h2, units = "in")
+
+message("Model 1 overall-only faceted forest saved: forest_faceted_overall_only_MODEL1.(png/pdf)")

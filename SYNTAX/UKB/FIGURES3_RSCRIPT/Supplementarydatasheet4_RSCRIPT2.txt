@@ -1,0 +1,43 @@
+###############################################################################
+# Figure 1: Raw number of unique pathways per phenotype (all sheets)
+###############################################################################
+
+# install.packages(c("readxl","dplyr","stringr","purrr","ggplot2"), dependencies = TRUE)
+
+library(readxl)
+library(dplyr)
+library(stringr)
+library(purrr)
+library(ggplot2)
+
+setwd("E://16GBBACKUPUSB//BACKUP_USB_SEPTEMBER2014//May Baydoun_folder//UK_BIOBANK_PROJECT//UKB_PAPER32_NFL_SLEEP_HARMONIZED//MANUSCRIPT//GITHUB//FIGURES//FIGURES3")
+
+
+file <- "Supplementary_datasheet4_nonredundant.xlsx"
+sheets <- excel_sheets(file)  # ALL phenotypes
+
+counts_df <- map_dfr(sheets, function(sh){
+  read_excel(file, sheet = sh) %>%
+    mutate(Pathway = str_trim(as.character(Pathway))) %>%
+    filter(!is.na(Pathway), Pathway != "", tolower(Pathway) != "nan") %>%
+    summarise(N_unique_pathways = n_distinct(Pathway)) %>%
+    mutate(Phenotype = sh) %>%
+    select(Phenotype, N_unique_pathways)
+})
+
+# Plot
+p1 <- ggplot(counts_df, aes(x = Phenotype, y = N_unique_pathways)) +
+  geom_col() +
+  labs(
+    title = "Unique Reactome Pathways by Phenotype",
+    x = "Phenotype",
+    y = "Number of unique pathways"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+print(p1)
+
+# Save (optional)
+ggsave("OLINK_PATHWAYS_PEROUTCOME.png", p1, width = 7.5, height = 4.5, dpi = 300)
+ggsave("OLINK_PATHWAYS_PEROUTCOME.tiff", p1, width = 7.5, height = 4.5, dpi = 600, compression = "lzw")

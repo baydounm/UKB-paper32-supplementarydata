@@ -1,0 +1,56 @@
+###############################################################################
+# Figure 2: LASSO protein effects for NfL (znefl) — Top 50 by |coef|
+# Negative = blue, Positive = red
+###############################################################################
+
+setwd("E://16GBBACKUPUSB//BACKUP_USB_SEPTEMBER2014//May Baydoun_folder//UK_BIOBANK_PROJECT//UKB_PAPER32_NFL_SLEEP_HARMONIZED//MANUSCRIPT//GITHUB//FIGURES//FIGURES3")
+
+library(readr)
+library(dplyr)
+library(stringr)
+library(ggplot2)
+
+in_file <- "Supplementary_datasheet3.csv"
+TOPN <- 50
+
+df <- read_csv(in_file, show_col_types = FALSE) %>%
+  mutate(protein = str_replace(as.character(variable), "^z+", ""))
+
+nf_df <- df %>%
+  filter(outcome == "znefl") %>%
+  filter(!is.na(protein), str_trim(protein) != "") %>%
+  mutate(abscoef = abs(coefficient)) %>%
+  arrange(desc(abscoef)) %>%
+  slice_head(n = TOPN) %>%
+  mutate(
+    protein = factor(protein, levels = rev(protein)),
+    coef_sign = ifelse(coefficient >= 0, "Positive", "Negative")
+  )
+
+p2 <- ggplot(nf_df, aes(x = coefficient, y = protein, fill = coef_sign)) +
+  geom_col(width = 0.8) +
+  geom_vline(xintercept = 0, linewidth = 0.6) +
+  scale_fill_manual(
+    values = c("Negative" = "#2166AC", "Positive" = "#B2182B"),
+    name = "Direction"
+  ) +
+  labs(
+    title = paste0("LASSO protein effects for NfL (znefl)\nTop ", TOPN, " by |coefficient|"),
+    x = "Coefficient",
+    y = "Protein"
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "top"
+  )
+
+print(p2)
+
+# Save
+ggsave(
+  "LASSO_NFL_TOPHITS.png",
+  p2,
+  width = 9,
+  height = 11,
+  dpi = 300
+)
